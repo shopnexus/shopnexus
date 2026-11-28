@@ -13,9 +13,10 @@ metadata:
 servers: 1
 agents: 3
 image: rancher/k3s:v1.37.1-k3s1
-# A static IP for each node container in a free subnet k3d picks. Docker
-# hands out IPs in start order, and a node whose IP changed across a reboot
-# fails to start (k3s keeps the old one as its node IP).
+# A subnet of its own, which k3d picks; it pins the servers' IPs there.
+# Run pin-ips.sh after creating the cluster to pin the agents and the load
+# balancer too: Docker hands out IPs in start order, and an agent whose IP
+# changed across a reboot fails to start (k3s keeps the old node IP).
 subnet: auto
 options:
   k3s:
