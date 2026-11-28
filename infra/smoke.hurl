@@ -19,7 +19,7 @@ HTTP 200
 GET https://console.{{domain}}/
 HTTP 200
 
-GET https://media.{{domain}}/health
+GET https://media.{{domain}}/healthz
 HTTP 200
 
 # Plain HTTP is redirected to HTTPS: 308 by Caddy behind a proxy, 301 by

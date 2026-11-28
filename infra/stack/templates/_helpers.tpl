@@ -55,12 +55,14 @@ finish their invocations.
             port: { number: 80 }
       {{- end }}
       {{- if eq (index . 0) "media" }}
-      - path: /robots.txt
+      {{- range list "/robots.txt" "/healthz" }}
+      - path: {{ . }}
         pathType: Exact
         backend:
           service:
             name: imgproxy-cache
             port: { number: 80 }
+      {{- end }}
       {{- end }}
       - path: {{ if eq (index . 0) "media" }}/{{ required "bucket is required" $.bucket }}/{{ else }}/{{ end }}
         pathType: Prefix
