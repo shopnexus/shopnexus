@@ -347,6 +347,8 @@ x-agent: &agent
   image: shopnexus-agent:local
   build: ./agent
   env_file: [./infra/stack/env/agent.env]
+  configs:
+    - { source: agent-sources, target: /etc/agent/sources.yaml }
   security_opt:
     - seccomp=./infra/stack/seccomp/agent.json
     - systempaths=unconfined
@@ -354,7 +356,7 @@ x-agent: &agent
   healthcheck: *health-server
   restart: unless-stopped
 
-# The server's API its CLI calls, its Garage key, which
+# The server's API, which agent/sources.yaml names, its Garage key, which
 # objectstore-init-agent-* makes with the admin token, and the key the server
 # calls it with (x-server-env's AGENT_KEY).
 x-agent-env-dev: &agent-env-dev
@@ -917,6 +919,8 @@ networks:
   test:
 
 configs:
+  agent-sources:
+    file: ./infra/stack/agent/sources.yaml
   package-proxy:
     file: ./infra/stack/package-proxy/config.yaml
   imgproxy-nginx:

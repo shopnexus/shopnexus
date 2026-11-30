@@ -10,7 +10,7 @@ Prod has not been released yet: there is no `v*` tag, and `stack-prod` names
 ## Dev
 
 1. A push to `main` of `server`, `clients` (website, console), `docs` or
-   `agent` runs that repository's CI. The CI builds the image once and tags it
+   `agent` (den, `den-agent/harness`) runs that repository's CI. The CI builds the image once and tags it
    `:main` and `:sha-<commit>`.
 2. Argo CD Image Updater sees the new `:main` digest and rolls `stack-dev`
    (namespace `shopnexus-dev`) within minutes.
@@ -47,7 +47,7 @@ To release:
 
    If it shows something you did not mean to ship, stop and fix `main` first.
 3. Actions → Release → Run, with the version. The workflow:
-   - finds each image CI built: server, docs and agent at their submodule's
+   - finds each image CI built: server and docs at their submodule's
      commit; website and console at the last `clients` commit that changed
      `website/` or `brand/web/`, and `console/`. One missing image stops the
      release before anything is tagged;

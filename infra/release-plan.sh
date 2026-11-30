@@ -8,11 +8,12 @@
 #                                         GHCR and write "name commit digest"
 #                                         lines to FILE (release.yml does)
 #
-# server, docs and agent are submodules: their commit is the pointer.
+# server and docs are submodules: their commit is the pointer.
 # website and console live in the clients submodule: their commit is the
 # last clients commit that changed their folders, the one clients' CI built
 # <repository>:sha-<commit> for. CLIENTS_DIR is clients' checkout. Each
-# image's repository comes from values-prod.yaml.
+# image's repository comes from values-prod.yaml. The agent (den) is not
+# here: prod pins a den release by hand (values-prod.yaml).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,7 +28,6 @@ components=(
   "website clients website brand/web"
   "docs docs"
   "console clients console"
-  "agent agent"
 )
 
 commit_of() {

@@ -21,7 +21,7 @@ tests:
       - equal: { path: spec.replicas, value: 1 }
       - equal: { path: spec.strategy.type, value: Recreate }
       - equal: { path: 'metadata.annotations["argocd.argoproj.io/sync-wave"]', value: "2" }
-      - equal: { path: 'spec.template.spec.containers[0].image', value: ghcr.io/shopnexus/agent:main }
+      - equal: { path: 'spec.template.spec.containers[0].image', value: ghcr.io/den-agent/harness:main }
       - equal: { path: spec.template.spec.terminationGracePeriodSeconds, value: 300 }
   # bwrap needs user namespaces (the Localhost seccomp profile) and a fresh
   # /proc (Unmasked, which needs the pod's own user namespace).
@@ -58,13 +58,22 @@ tests:
     template: agent.yaml
     asserts:
       - exists: { path: 'data["agent.json"]' }
-        documentSelector: { path: kind, value: ConfigMap }
+        documentIndex: 2
       - equal: { path: 'metadata.annotations["argocd.argoproj.io/sync-wave"]', value: "1" }
         documentSelector: { path: kind, value: DaemonSet }
       - contains: { path: spec.template.spec.volumes, content: { name: host, hostPath: { path: /var/lib/kubelet/seccomp, type: DirectoryOrCreate } } }
         documentSelector: { path: kind, value: DaemonSet }
       - matchRegex: { path: 'spec.template.spec.containers[0].command[2]', pattern: 'mv \S+ /host/shopnexus-dev/agent\.json\n' }
         documentSelector: { path: kind, value: DaemonSet }
+  - it: mounts the tool sources from agent/sources.yaml where SOURCES_FILE points
+    template: agent.yaml
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: SOURCES_FILE, value: /etc/agent/sources.yaml } }
+        documentSelector: { path: kind, value: Deployment }
+      - contains: { path: 'spec.template.spec.containers[0].volumeMounts', content: { name: sources, mountPath: /etc/agent, readOnly: true } }
+        documentSelector: { path: kind, value: Deployment }
+      - matchRegex: { path: 'data["sources.yaml"]', pattern: 'catalog: /v1/console/agent/operations' }
+        documentSelector: { path: metadata.name, value: agent-sources }
   - it: makes the workspaces bucket, its key and its expiry through Garage's admin API, off the web endpoint
     template: jobs.yaml
     documentSelector: { path: metadata.name, value: objectstore-init-agent-workspaces }

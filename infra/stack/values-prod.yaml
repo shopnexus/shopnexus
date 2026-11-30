@@ -7,12 +7,14 @@ argocdDashboard: true
 # image's digest as its tag and the commit it was built from, which the next
 # release's plan compares (infra/RELEASING.md). stack-prod runs the umbrella tag
 # vX.Y.Z (infra/argocd/stacks.yaml). Until the first release they are X.Y.Z.
+# agent is den, an image from outside: its tag is a den release, set here by
+# hand, and the release workflow leaves it alone.
 images:
   server: { repository: ghcr.io/shopnexus/server, tag: 0.1.0 }
   website: { repository: ghcr.io/shopnexus/clients/website, tag: 0.1.0 }
   docs: { repository: ghcr.io/shopnexus/docs, tag: 0.1.0 }
   console: { repository: ghcr.io/shopnexus/clients/console, tag: 0.1.0 }
-  agent: { repository: ghcr.io/shopnexus/agent, tag: 0.1.0 }
+  agent: { repository: ghcr.io/den-agent/harness, tag: 0.1.0 }
 replicas:
   server: 3
   website: 2

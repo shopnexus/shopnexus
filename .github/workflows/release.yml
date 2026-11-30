@@ -1,7 +1,7 @@
 name: Release
 
 # A prod release of the whole system at the umbrella's main. Each image is
-# the one CI built and dev ran, without a rebuild: server, docs and agent at
+# the one CI built and dev ran, without a rebuild: server and docs at
 # the commit their submodule points at; website and console at the last
 # commit of the clients submodule that changed their folder
 # (infra/release-plan.sh). The job prints which images change, tags each
@@ -11,7 +11,8 @@ name: Release
 # Argo CD then syncs prod. Rollback: revert the release commit on main.
 # infra/RELEASING.md has the whole process.
 #
-# Each of the five GHCR packages must grant this repository write access
+# The agent (den) is not released here: prod pins a den release by hand.
+# Each of the four GHCR packages must grant this repository write access
 # (package settings, Manage Actions access), so that GITHUB_TOKEN can tag it.
 # CLIENTS_DEPLOY_KEY is a read-only deploy key of shopnexus/clients.
 on:
