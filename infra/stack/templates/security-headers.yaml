@@ -19,7 +19,7 @@ spec:
     {{- end }}
 ---
 # noindex for hosts that are never indexed: the API, the console and
-# alias domains.
+# alias domains. X-Noindex makes the website's robots.txt disallow all.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -28,5 +28,7 @@ metadata:
   annotations: {{- include "sn.wave" "1" | nindent 4 }}
 spec:
   headers:
+    customRequestHeaders:
+      X-Noindex: "1"
     customResponseHeaders:
       X-Robots-Tag: "noindex, nofollow"

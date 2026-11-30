@@ -55,3 +55,6 @@ tests:
       - equal:
           path: spec.headers.customResponseHeaders["X-Robots-Tag"]
           value: noindex, nofollow
+      - equal:
+          path: spec.headers.customRequestHeaders["X-Noindex"]
+          value: "1"
