@@ -25,8 +25,8 @@
 #   bifrost    (no host: only the server and the agent call it)
 #
 # The agent (agent-dev, agent-prod; submodule agent) has no host or port:
-# only the server calls it, and its shopnexus CLI calls the server's API
-# with each turn's token. It runs each turn's bash in a bubblewrap
+# only the server calls it, and it calls the server's API for the
+# shopnexus tools with each turn's token. It runs each turn's bash in a bubblewrap
 # sandbox, keeps each conversation's workspace in the stack's Garage
 # (bucket agent-workspaces, made by objectstore-init-agent-*), and installs
 # the sandbox's npm, PyPI and Go packages through package-proxy-*. Its

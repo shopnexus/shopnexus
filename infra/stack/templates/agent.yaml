@@ -3,8 +3,8 @@
        agent:8080, and each turn runs
        in a bubblewrap sandbox inside the pod. It reaches Bifrost, Garage
        (bucket agent-workspaces) and package-proxy; the sandbox reaches only
-       what the runtime forwards, and the shopnexus CLI's calls to the
-       server's API with the turn's token. Its settings are env/agent.env,
+       what the runtime forwards, and the shopnexus tools, which the
+       runtime calls on the server's API with the turn's token. Its settings are env/agent.env,
        which docker-compose.yml reads too; the server's address and the
        keys differ from compose and are set here. A key in both fails the render.
 
