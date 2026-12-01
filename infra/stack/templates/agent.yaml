@@ -3,11 +3,10 @@
        agent:8080, and each turn runs
        in a bubblewrap sandbox inside the pod. It reaches Bifrost, Garage
        (bucket agent-workspaces) and package-proxy; the sandbox reaches only
-       what the runtime forwards, and the shopnexus tools, which the
-       runtime calls on the server's API with the turn's token (the tool
-       sources are agent/sources.yaml). Its settings are env/agent.env,
-       which docker-compose.yml reads too; the server's address and the
-       keys differ from compose and are set here. A key in both fails the render.
+       what the runtime forwards. The server sends each turn's shopnexus
+       tools and runs their calls itself, so the agent never calls the
+       server. Its settings are env/agent.env, which docker-compose.yml
+       reads too; the keys differ from compose and are set here.
 
        bubblewrap needs what a pod doesn't get by default: the seccomp
        profile seccomp/agent.json (the runtime default plus the
@@ -17,11 +16,7 @@
        agent.enabled. */ -}}
 {{- define "sn.agentEnv" -}}
 {{- $shared := include "sn.envFile" (dict "root" . "file" "env/agent.env") | fromJson }}
-{{- $stack := dict "SERVER_URL" "http://server-api:8080" }}
-{{- range $k, $_ := $stack }}
-{{- if hasKey $shared $k }}{{ fail (printf "%s is in env/agent.env and in agent.yaml" $k) }}{{ end }}
-{{- end }}
-{{- range $k, $v := merge $stack $shared }}
+{{- range $k, $v := $shared }}
 - { name: {{ $k }}, value: {{ $v | quote }} }
 {{- end }}
 - name: AGENT_KEY
@@ -51,7 +46,6 @@ spec:
       annotations:
         checksum/secrets: {{ include "sn.secretsSum" . }}
         checksum/seccomp: {{ .Files.Get "seccomp/agent.json" | sha256sum | trunc 16 }}
-        checksum/sources: {{ .Files.Get "agent/sources.yaml" | sha256sum | trunc 16 }}
     spec:
       affinity:
         {{- include "sn.preferRole" "app" | nindent 8 }}
@@ -89,7 +83,6 @@ spec:
           volumeMounts:
             - { name: workspaces, mountPath: /var/lib/agent/workspaces }
             - { name: tmp, mountPath: /tmp }
-            - { name: sources, mountPath: /etc/agent, readOnly: true }
           resources:
             requests: { cpu: 250m, memory: {{ required "agent.memoryRequest is required" .Values.agent.memoryRequest }} }
             limits: { memory: {{ required "agent.memoryLimit is required" .Values.agent.memoryLimit }} }
@@ -100,8 +93,6 @@ spec:
           emptyDir: { sizeLimit: {{ .Values.agent.cacheSize }} }
         - name: tmp
           emptyDir: { sizeLimit: 1Gi }
-        - name: sources
-          configMap: { name: agent-sources }
 ---
 apiVersion: v1
 kind: Service
@@ -163,13 +154,4 @@ spec:
           configMap: { name: seccomp-profiles }
         - name: host
           hostPath: { path: /var/lib/kubelet/seccomp, type: DirectoryOrCreate }
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: agent-sources
-  labels: {{- include "sn.labels" . | nindent 4 }}
-  annotations: {{- include "sn.wave" "1" | nindent 4 }}
-data:
-  sources.yaml: {{ .Files.Get "agent/sources.yaml" | quote }}
 {{- end }}

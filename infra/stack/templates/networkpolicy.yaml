@@ -92,9 +92,8 @@ spec:
       ports:
         - { protocol: TCP, port: 3903 }
 ---
-# The server's two ports: the API (8080) from the stack and Traefik, the
-# agent's calls with a turn token included, and the Restate endpoint (9080)
-# from the stack and its Restate.
+# The server's two ports: the API (8080) from the stack and Traefik, and
+# the Restate endpoint (9080) from the stack and its Restate.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -289,8 +288,8 @@ spec:
       ports:
         - { protocol: TCP, port: 443 }
 ---
-# The agent runtime reaches DNS, the server's API, Bifrost, package-proxy
-# and its bucket on Garage, nothing else. Its sandbox has no network of
+# The agent runtime reaches DNS, Bifrost, package-proxy and its bucket on
+# Garage, nothing else: the server runs the turn's tool calls itself. Its sandbox has no network of
 # its own; this holds should a turn get out of the sandbox into the
 # runtime: no database, Restate, dashboard or Kubernetes API.
 apiVersion: networking.k8s.io/v1
@@ -312,8 +311,6 @@ spec:
         - { protocol: UDP, port: 53 }
         - { protocol: TCP, port: 53 }
     - to:
-        - podSelector:
-            matchLabels: { app.kubernetes.io/name: server }
         - podSelector:
             matchLabels: { app.kubernetes.io/name: bifrost }
         - podSelector:

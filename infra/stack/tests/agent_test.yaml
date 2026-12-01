@@ -65,15 +65,6 @@ tests:
         documentSelector: { path: kind, value: DaemonSet }
       - matchRegex: { path: 'spec.template.spec.containers[0].command[2]', pattern: 'mv \S+ /host/shopnexus-dev/agent\.json\n' }
         documentSelector: { path: kind, value: DaemonSet }
-  - it: mounts the tool sources from agent/sources.yaml where SOURCES_FILE points
-    template: agent.yaml
-    asserts:
-      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: SOURCES_FILE, value: /etc/agent/sources.yaml } }
-        documentSelector: { path: kind, value: Deployment }
-      - contains: { path: 'spec.template.spec.containers[0].volumeMounts', content: { name: sources, mountPath: /etc/agent, readOnly: true } }
-        documentSelector: { path: kind, value: Deployment }
-      - matchRegex: { path: 'data["sources.yaml"]', pattern: 'catalog: /v1/console/agent/operations' }
-        documentSelector: { path: metadata.name, value: agent-sources }
   - it: makes the workspaces bucket, its key and its expiry through Garage's admin API, off the web endpoint
     template: jobs.yaml
     documentSelector: { path: metadata.name, value: objectstore-init-agent-workspaces }

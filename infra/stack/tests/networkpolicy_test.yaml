@@ -215,7 +215,7 @@ tests:
   # Egress: DNS, the server's API, Bifrost and package-proxy on 8080, and
   # Garage's S3 port; not Postgres, Restate, pgweb, Grafana or Garage's web
   # endpoint, admin API or web UI.
-  - it: lets the agent reach DNS, the server, Bifrost, package-proxy and Garage's S3 API only
+  - it: lets the agent reach DNS, Bifrost, package-proxy and Garage's S3 API only, not the server
     documentSelector: { path: metadata.name, value: agent-egress }
     asserts:
       - equal: { path: spec.policyTypes, value: [Egress] }
@@ -224,7 +224,6 @@ tests:
       - equal:
           path: spec.egress[1].to
           value:
-            - podSelector: { matchLabels: { app.kubernetes.io/name: server } }
             - podSelector: { matchLabels: { app.kubernetes.io/name: bifrost } }
             - podSelector: { matchLabels: { app.kubernetes.io/name: package-proxy } }
       - equal: { path: 'spec.egress[1].ports', value: [{ protocol: TCP, port: 8080 }] }
