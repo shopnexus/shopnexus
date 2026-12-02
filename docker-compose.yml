@@ -427,6 +427,7 @@ services:
 
   lgtm-dev:
     <<: [*dev, *lgtm]
+    networks: { dev: { aliases: [lgtm] } }
     volumes:
       - lgtm-dev:/data
       - ./infra/stack/grafana/dashboards:/otel-lgtm/shopnexus-dashboards:ro
@@ -653,6 +654,7 @@ services:
 
   lgtm-prod:
     <<: [*prod, *lgtm]
+    networks: { prod: { aliases: [lgtm] } }
     volumes:
       - lgtm-prod:/data
       - ./infra/stack/grafana/dashboards:/otel-lgtm/shopnexus-dashboards:ro

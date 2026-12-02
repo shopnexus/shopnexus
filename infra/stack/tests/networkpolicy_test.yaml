@@ -212,14 +212,14 @@ tests:
       - equal: { path: 'spec.egress[2].ports', value: [{ protocol: TCP, port: 8317 }] }
       - equal: { path: 'spec.egress[3].ports', value: [{ protocol: TCP, port: 443 }] }
       - equal: { path: 'spec.egress[3].to[0].ipBlock.except', value: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16] }
-  # Egress: DNS, the server's API, Bifrost and package-proxy on 8080, and
-  # Garage's S3 port; not Postgres, Restate, pgweb, Grafana or Garage's web
-  # endpoint, admin API or web UI.
-  - it: lets the agent reach DNS, Bifrost, package-proxy and Garage's S3 API only, not the server
+  # Egress: DNS, Bifrost and package-proxy on 8080, Garage's S3 port and
+  # LGTM's OTLP port; not the server, Postgres, Restate, pgweb, Grafana or
+  # Garage's web endpoint, admin API or web UI.
+  - it: lets the agent reach DNS, Bifrost, package-proxy, Garage's S3 API and OTLP only, not the server
     documentSelector: { path: metadata.name, value: agent-egress }
     asserts:
       - equal: { path: spec.policyTypes, value: [Egress] }
-      - lengthEqual: { path: spec.egress, count: 3 }
+      - lengthEqual: { path: spec.egress, count: 4 }
       - equal: { path: 'spec.egress[0].to[0].podSelector.matchLabels["k8s-app"]', value: kube-dns }
       - equal:
           path: spec.egress[1].to
@@ -229,3 +229,5 @@ tests:
       - equal: { path: 'spec.egress[1].ports', value: [{ protocol: TCP, port: 8080 }] }
       - equal: { path: 'spec.egress[2].to[0].podSelector.matchLabels["app.kubernetes.io/name"]', value: garage }
       - equal: { path: 'spec.egress[2].ports', value: [{ protocol: TCP, port: 3900 }] }
+      - equal: { path: 'spec.egress[3].to[0].podSelector.matchLabels["app.kubernetes.io/name"]', value: lgtm }
+      - equal: { path: 'spec.egress[3].ports', value: [{ protocol: TCP, port: 4318 }] }
