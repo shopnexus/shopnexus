@@ -80,6 +80,7 @@ spec:
             periodSeconds: 20
           volumeMounts:
             - { name: workspaces, mountPath: /var/lib/agent/workspaces }
+            - { name: skills, mountPath: /var/lib/agent/skills }
             - { name: tmp, mountPath: /tmp }
           resources:
             requests: { cpu: 250m, memory: {{ required "agent.memoryRequest is required" .Values.agent.memoryRequest }} }
@@ -89,6 +90,14 @@ spec:
         # starts empty and downloads what it needs.
         - name: workspaces
           emptyDir: { sizeLimit: {{ .Values.agent.cacheSize }} }
+        # Unpacked skill bundles (SKILLS_CACHE). The server keeps the
+        # bundles in Garage, so a new pod starts empty and fetches them
+        # again. den caps the bundles at SKILLS_CACHE_MAX_BYTES (2GB) and
+        # needs room beside them for a bundle as sent (256MB) and as
+        # unpacked (1GB); going over sizeLimit evicts the pod. The runtime
+        # does not start without a writable cache.
+        - name: skills
+          emptyDir: { sizeLimit: 4Gi }
         - name: tmp
           emptyDir: { sizeLimit: 1Gi }
 ---

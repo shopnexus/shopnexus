@@ -54,6 +54,15 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content: { name: S3_SECRET_KEY, valueFrom: { secretKeyRef: { name: agent-secrets, key: AGENT_WORKSPACES_SECRET_KEY } } }
+  # The root filesystem is read-only, and den does not start without a
+  # skill cache it can write.
+  - it: gives the skill cache a volume of its own and fetches skills from Garage only
+    template: agent.yaml
+    documentIndex: 0
+    asserts:
+      - contains: { path: 'spec.template.spec.containers[0].volumeMounts', content: { name: skills, mountPath: /var/lib/agent/skills } }
+      - contains: { path: spec.template.spec.volumes, content: { name: skills, emptyDir: { sizeLimit: 4Gi } } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: SKILLS_ORIGINS, value: "http://garage:3900" } }
   - it: puts the seccomp profile on every node, under the namespace the pod names, before the runtime starts
     template: agent.yaml
     asserts:
