@@ -45,7 +45,7 @@ tests:
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: MODEL_BASE_URL, value: http://bifrost:8080/v1 } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: PACKAGE_PROXY, value: "package-proxy:8080" } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: WORKSPACE_BUCKET, value: agent-workspaces } }
-      - contains:
+      - notContains:
           path: spec.template.spec.containers[0].env
           content: { name: AGENT_KEY, valueFrom: { secretKeyRef: { name: agent-secrets, key: AGENT_KEY } } }
       - contains:

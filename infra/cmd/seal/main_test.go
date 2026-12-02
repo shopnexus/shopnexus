@@ -82,7 +82,7 @@ func TestSealKeepsItsKeys(t *testing.T) {
 	}
 	for _, k := range []string{"JWT_PRIVATE_KEY", "CONSOLE_KEY", "RESTATE_IDENTITY_KEY", "private.pem",
 		"BIFROST_ADMIN_PASSWORD", "BIFROST_ENCRYPTION_KEY", "LLM_UPSTREAM_API_KEY", "OPENROUTER_API_KEY",
-		"AGENT_KEY", "AGENT_WORKSPACES_ACCESS_KEY"} {
+		"AGENT_WORKSPACES_ACCESS_KEY"} {
 		if !strings.Contains(first, `"`+k+`"`) {
 			t.Errorf("no %s in\n%s", k, first)
 		}
@@ -96,14 +96,14 @@ func TestSealKeepsItsKeys(t *testing.T) {
 }
 
 // An older dev.env has RustFS's keys, which are no Garage key IDs: the
-// server and Restate get new ones. Its AGENT_RUNTIME_KEY becomes AGENT_KEY.
+// server and Restate get new ones.
 func TestSealRemakesRustFSKeys(t *testing.T) {
 	o, dir := setup(t)
 	f, err := os.OpenFile(filepath.Join(dir, "dev.env"), os.O_APPEND|os.O_WRONLY, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.WriteString("OBJECT_STORE_ACCESS_KEY=oldkey\nOBJECT_STORE_SECRET_KEY=oldsecret\nAGENT_RUNTIME_KEY=oldagentkey\n"); err != nil {
+	if _, err := f.WriteString("OBJECT_STORE_ACCESS_KEY=oldkey\nOBJECT_STORE_SECRET_KEY=oldsecret\n"); err != nil {
 		t.Fatal(err)
 	}
 	if err := f.Close(); err != nil {
@@ -121,7 +121,6 @@ func TestSealRemakesRustFSKeys(t *testing.T) {
 		}
 		data[s.Metadata.Name] = s.Data
 	}
-	b64 := func(v string) string { return base64.StdEncoding.EncodeToString([]byte(v)) }
 	unb64 := func(v string) string { b, _ := base64.StdEncoding.DecodeString(v); return string(b) }
 	for _, got := range []string{data["server-secrets"]["OBJECT_STORE_ACCESS_KEY"], data["restate-secrets"]["AWS_ACCESS_KEY_ID"], data["agent-secrets"]["AGENT_WORKSPACES_ACCESS_KEY"]} {
 		if k := unb64(got); len(k) != 26 || !strings.HasPrefix(k, "GK") {
@@ -140,8 +139,8 @@ func TestSealRemakesRustFSKeys(t *testing.T) {
 	if data["garage-secrets"]["GARAGE_RPC_SECRET"] == "" || data["garage-secrets"]["GARAGE_ADMIN_TOKEN"] == "" {
 		t.Error("garage-secrets lacks the RPC secret or the admin token")
 	}
-	if k := data["agent-secrets"]["AGENT_KEY"]; k != b64("oldagentkey") || k != data["server-secrets"]["AGENT_KEY"] {
-		t.Error("the server and the agent do not share the older AGENT_RUNTIME_KEY")
+	if _, ok := data["agent-secrets"]["AGENT_KEY"]; ok {
+		t.Error("agent-secrets holds AGENT_KEY, which nothing reads")
 	}
 }
 

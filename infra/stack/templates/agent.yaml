@@ -19,8 +19,6 @@
 {{- range $k, $v := $shared }}
 - { name: {{ $k }}, value: {{ $v | quote }} }
 {{- end }}
-- name: AGENT_KEY
-  valueFrom: { secretKeyRef: { name: agent-secrets, key: AGENT_KEY } }
 - name: S3_ACCESS_KEY
   valueFrom: { secretKeyRef: { name: agent-secrets, key: AGENT_WORKSPACES_ACCESS_KEY } }
 - name: S3_SECRET_KEY

@@ -70,7 +70,7 @@ func seal(stack string, o opts, out io.Writer) error {
 
 	// envgen copies example.env on first use and fills in the server's keys:
 	// JWT_KEY_ID, JWT_PRIVATE_KEY, CONSOLE_KEY, OTP_KEY, CARRIER_TOKEN_KEY,
-	// AGENT_KEY and RESTATE_IDENTITY_KEY, with the pem. It refuses a RESTATE_IDENTITY_KEY whose pem is gone: a new pair would
+	// and RESTATE_IDENTITY_KEY, with the pem. It refuses a RESTATE_IDENTITY_KEY whose pem is gone: a new pair would
 	// sign Restate's requests with a key the running server does not know.
 	// It runs as this user, so the files stay this user's.
 	envgen := exec.Command("docker", "run", "--rm",
@@ -92,11 +92,6 @@ func seal(stack string, o opts, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	// AGENT_KEY used to be AGENT_RUNTIME_KEY; the running agent keeps it.
-	if old := env.get("AGENT_RUNTIME_KEY"); old != "" {
-		env.set("AGENT_KEY", old)
-		env.set("AGENT_RUNTIME_KEY", "")
-	}
 	// Garage's key IDs are GK and 24 hex digits. A pair made for RustFS
 	// before is made again.
 	for _, k := range []string{"OBJECT_STORE", "SNAPSHOTS", "AGENT_WORKSPACES"} {
@@ -117,7 +112,6 @@ func seal(stack string, o opts, out io.Writer) error {
 		{"SNAPSHOTS_SECRET_KEY", "", 32},
 		{"AGENT_WORKSPACES_ACCESS_KEY", "GK", 12}, // the agent runtime's key, bucket agent-workspaces only
 		{"AGENT_WORKSPACES_SECRET_KEY", "", 32},
-		{"AGENT_KEY", "", 32},              // what the server sends the agent
 		{"BIFROST_ADMIN_PASSWORD", "", 24}, // Bifrost's admin API and UI; the server signs in with it
 		{"BIFROST_ENCRYPTION_KEY", "", 32}, // fixed once set: Bifrost's stored keys are encrypted with it
 		{"BIFROST_DB_PASSWORD", "", 24},
@@ -154,11 +148,9 @@ func seal(stack string, o opts, out io.Writer) error {
 			"JWT_KEY_ID", "JWT_PRIVATE_KEY", "CONSOLE_KEY", "RESTATE_IDENTITY_KEY",
 			"OBJECT_STORE_ACCESS_KEY", "OBJECT_STORE_SECRET_KEY", "FCM_CREDENTIALS", "OTP_KEY", "CARRIER_TOKEN_KEY",
 			"RESEND_API_KEY", "GHTK_PARTNER_TOKEN", "GHTK_WEBHOOK_SECRET", "GHN_PARTNER_TOKEN", "GHN_WEBHOOK_SECRET",
-			"AGENT_KEY",
 			"VNPAY_HASH_SECRET")},
-		// The agent: the key the server calls it with, and its Garage key.
-		// Its gateway key comes with each turn.
-		{name: "agent-secrets", namespace: ns, data: env.pick("AGENT_KEY", "AGENT_WORKSPACES_ACCESS_KEY", "AGENT_WORKSPACES_SECRET_KEY")},
+		// The agent: its Garage key. Its gateway key comes with each turn.
+		{name: "agent-secrets", namespace: ns, data: env.pick("AGENT_WORKSPACES_ACCESS_KEY", "AGENT_WORKSPACES_SECRET_KEY")},
 		{name: "restate-secrets", namespace: "restate-" + stack, data: map[string]string{
 			"private.pem":           string(pem),
 			"AWS_ACCESS_KEY_ID":     env.get("SNAPSHOTS_ACCESS_KEY"),

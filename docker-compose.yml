@@ -268,9 +268,6 @@ x-server-env: &server-env
   # The server's Garage key, which objectstore-init makes with the admin token.
   OBJECT_STORE_ACCESS_KEY: GK5e7e70000000000000000001
   OBJECT_STORE_SECRET_KEY: 5e7e700000000000000000000000000000000000000000000000000000000001
-  # The key the server calls the agent with; the agent's env has it too.
-  # It wins over the .env's, which envgen fills with one of its own.
-  AGENT_KEY: &agent-key local-agent-key-0123456789abcdefghij
   # Both kinds of vector on, as the cluster's server.embed turns them on:
   # text through Bifrost, photos through module ai's SigLIP 2. The other AI
   # settings are in server.env and the admin password in the keys volume's .env.
@@ -355,17 +352,14 @@ x-agent: &agent
   restart: unless-stopped
 
 # The agent's Garage key, which objectstore-init-agent-* makes with the
-# admin token, and the key the server calls it with (x-server-env's
-# AGENT_KEY).
+# admin token.
 x-agent-env-dev: &agent-env-dev
   S3_ACCESS_KEY: GKa6e7000000000000000000a1
   S3_SECRET_KEY: a6e7000000000000000000000000000000000000000000000000000000000001
-  AGENT_KEY: *agent-key
 
 x-agent-env-prod: &agent-env-prod
   S3_ACCESS_KEY: GKa6e7000000000000000000a1
   S3_SECRET_KEY: a6e7000000000000000000000000000000000000000000000000000000000001
-  AGENT_KEY: *agent-key
 
 # The sandbox's npm, PyPI and Go registry (git-pkgs/proxy), with the
 # chart's config. Inside a stack it answers by that name, as its Service

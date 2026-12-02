@@ -53,7 +53,8 @@ DOCS_ORIGINS: {{ printf "%s,%s" (join "," $docs) (ternary "https://shopnexus.git
 WEBSITE_ORIGINS: {{ printf "%s%s" (join "," $web) (ternary "" ",http://localhost:4321" (eq .Values.appEnv "prod")) | quote }}
 OBJECT_STORE_PUBLIC_ENDPOINT: https://{{ include "sn.host" (dict "root" . "sub" "media") }}
 MEDIA_PUBLIC_URL: https://{{ include "sn.host" (dict "root" . "sub" "media") }}/shopnexus
-{{- /* The agent runtime, in-cluster only; AGENT_KEY is in server-secrets.
+{{- /* The agent runtime, in-cluster only. It checks no caller: the
+       network policy to-agent lets only the server reach it.
        With agent.enabled off the server answers a question with 503. */}}
 AGENT_URL: http://agent:8080
 {{- /* Each carrier's switch. A carrier live takes its URL from the values
