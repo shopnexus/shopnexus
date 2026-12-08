@@ -88,7 +88,7 @@ spec:
     - from:
         - podSelector:
             matchExpressions:
-              - { key: app.kubernetes.io/name, operator: In, values: [objectstore-init, objectstore-init-snapshots, objectstore-init-agent-workspaces, garage-webui] }
+              - { key: app.kubernetes.io/name, operator: In, values: [objectstore-init, objectstore-init-snapshots, garage-webui] }
       ports:
         - { protocol: TCP, port: 3903 }
 ---
@@ -288,10 +288,14 @@ spec:
       ports:
         - { protocol: TCP, port: 443 }
 ---
-# The agent runtime reaches DNS, Bifrost, package-proxy, its bucket on
-# Garage and LGTM's OTLP port, nothing else: the server runs the turn's
-# tool calls itself. Its sandbox has no network of its own; this holds should a turn get out of the sandbox into the
-# runtime: no database, Restate, dashboard or Kubernetes API.
+# The agent runtime reaches DNS, Bifrost, package-proxy, Garage's S3 port
+# (at URLs the server presigns), LGTM's OTLP port, and public addresses on
+# 80 and 443 for a turn's egress (EGRESS in env/agent.env: the runtime
+# allows only the hosts the turn may reach and refuses private addresses
+# itself), nothing else: the server runs the turn's tool calls itself. Its
+# sandbox has no network of its own; this holds should a turn get out of
+# the sandbox into the runtime: no database, Restate, dashboard or
+# Kubernetes API.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -327,3 +331,10 @@ spec:
             matchLabels: { app.kubernetes.io/name: lgtm }
       ports:
         - { protocol: TCP, port: 4318 }
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 80 }

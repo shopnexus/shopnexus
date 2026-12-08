@@ -21,7 +21,7 @@ tests:
       - equal: { path: spec.replicas, value: 1 }
       - equal: { path: spec.strategy.type, value: Recreate }
       - equal: { path: 'metadata.annotations["argocd.argoproj.io/sync-wave"]', value: "2" }
-      - equal: { path: 'spec.template.spec.containers[0].image', value: ghcr.io/den-agent/den:main }
+      - equal: { path: 'spec.template.spec.containers[0].image', value: ghcr.io/den-agent/den:0.1.0 }
       - equal: { path: spec.template.spec.terminationGracePeriodSeconds, value: 300 }
   # bwrap needs user namespaces (the Localhost seccomp profile) and a fresh
   # /proc (Unmasked, which needs the pod's own user namespace).
@@ -37,25 +37,18 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].securityContext
           value: { procMount: Unmasked, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
-  - it: reads env/agent.env, its Garage address and its keys from agent-secrets
+  - it: reads env/agent.env and holds no key, its workspaces at URLs the server presigns on Garage
     template: agent.yaml
     documentIndex: 0
     asserts:
-      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: S3_ENDPOINT, value: "garage:3900" } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: WORKSPACE_ORIGINS, value: "http://garage:3900" } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: MODEL_BASE_URL, value: http://bifrost:8080/v1 } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: PACKAGE_PROXY, value: "package-proxy:8080" } }
-      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: WORKSPACE_BUCKET, value: agent-workspaces } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: EGRESS, value: "on" } }
+      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: SUBAGENT, value: task } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://lgtm:4318" } }
       - contains: { path: 'spec.template.spec.containers[0].env', content: { name: OTEL_SERVICE_NAME, value: agent } }
-      - notContains:
-          path: spec.template.spec.containers[0].env
-          content: { name: AGENT_KEY, valueFrom: { secretKeyRef: { name: agent-secrets, key: AGENT_KEY } } }
-      - contains:
-          path: spec.template.spec.containers[0].env
-          content: { name: S3_ACCESS_KEY, valueFrom: { secretKeyRef: { name: agent-secrets, key: AGENT_WORKSPACES_ACCESS_KEY } } }
-      - contains:
-          path: spec.template.spec.containers[0].env
-          content: { name: S3_SECRET_KEY, valueFrom: { secretKeyRef: { name: agent-secrets, key: AGENT_WORKSPACES_SECRET_KEY } } }
+      - notExists: { path: 'spec.template.spec.containers[0].env[?(@.valueFrom)]' }
   # The root filesystem is read-only, and den does not start without a
   # skill cache it can write.
   - it: gives the skill cache a volume of its own and fetches skills from Garage only
@@ -76,24 +69,10 @@ tests:
         documentSelector: { path: kind, value: DaemonSet }
       - matchRegex: { path: 'spec.template.spec.containers[0].command[2]', pattern: 'mv \S+ /host/shopnexus-dev/agent\.json\n' }
         documentSelector: { path: kind, value: DaemonSet }
-  - it: makes the workspaces bucket, its key and its expiry through Garage's admin API, off the web endpoint
+  - it: makes no bucket for the agent runtime
     template: jobs.yaml
-    documentSelector: { path: metadata.name, value: objectstore-init-agent-workspaces }
     asserts:
-      - equal: { path: 'spec.template.spec.containers[0].command[0]', value: /objectstore-init }
-      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: OBJECT_STORE_BUCKET, value: agent-workspaces } }
-      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: OBJECT_STORE_EXPIRE_DAYS, value: "7" } }
-      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: OBJECT_STORE_WEBSITE, value: "false" } }
-      - contains: { path: 'spec.template.spec.containers[0].env', content: { name: OBJECT_STORE_ADMIN_ENDPOINT, value: "http://garage:3903" } }
-      - contains:
-          path: spec.template.spec.containers[0].env
-          content: { name: OBJECT_STORE_ADMIN_TOKEN, valueFrom: { secretKeyRef: { name: garage-secrets, key: GARAGE_ADMIN_TOKEN } } }
-      - contains:
-          path: spec.template.spec.containers[0].env
-          content: { name: OBJECT_STORE_ACCESS_KEY, valueFrom: { secretKeyRef: { name: garage-secrets, key: AGENT_WORKSPACES_ACCESS_KEY } } }
-      - contains:
-          path: spec.template.spec.containers[0].env
-          content: { name: OBJECT_STORE_SECRET_KEY, valueFrom: { secretKeyRef: { name: garage-secrets, key: AGENT_WORKSPACES_SECRET_KEY } } }
+      - notEqual: { path: metadata.name, value: objectstore-init-agent-workspaces }
   - it: runs package-proxy with the shared config, as its image's user
     template: package-proxy.yaml
     asserts:

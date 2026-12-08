@@ -94,7 +94,7 @@ func seal(stack string, o opts, out io.Writer) error {
 	}
 	// Garage's key IDs are GK and 24 hex digits. A pair made for RustFS
 	// before is made again.
-	for _, k := range []string{"OBJECT_STORE", "SNAPSHOTS", "AGENT_WORKSPACES"} {
+	for _, k := range []string{"OBJECT_STORE", "SNAPSHOTS"} {
 		if !strings.HasPrefix(env.get(k+"_ACCESS_KEY"), "GK") {
 			env.set(k+"_ACCESS_KEY", "")
 			env.set(k+"_SECRET_KEY", "")
@@ -110,8 +110,6 @@ func seal(stack string, o opts, out io.Writer) error {
 		{"OBJECT_STORE_SECRET_KEY", "", 32},
 		{"SNAPSHOTS_ACCESS_KEY", "GK", 12}, // Restate's key, bucket restate-snapshots only
 		{"SNAPSHOTS_SECRET_KEY", "", 32},
-		{"AGENT_WORKSPACES_ACCESS_KEY", "GK", 12}, // the agent runtime's key, bucket agent-workspaces only
-		{"AGENT_WORKSPACES_SECRET_KEY", "", 32},
 		{"BIFROST_ADMIN_PASSWORD", "", 24}, // Bifrost's admin API and UI; the server signs in with it
 		{"BIFROST_ENCRYPTION_KEY", "", 32}, // fixed once set: Bifrost's stored keys are encrypted with it
 		{"BIFROST_DB_PASSWORD", "", 24},
@@ -149,18 +147,15 @@ func seal(stack string, o opts, out io.Writer) error {
 			"OBJECT_STORE_ACCESS_KEY", "OBJECT_STORE_SECRET_KEY", "FCM_CREDENTIALS", "OTP_KEY", "CARRIER_TOKEN_KEY",
 			"RESEND_API_KEY", "GHTK_PARTNER_TOKEN", "GHTK_WEBHOOK_SECRET", "GHN_PARTNER_TOKEN", "GHN_WEBHOOK_SECRET",
 			"VNPAY_HASH_SECRET")},
-		// The agent: its Garage key. Its gateway key comes with each turn.
-		{name: "agent-secrets", namespace: ns, data: env.pick("AGENT_WORKSPACES_ACCESS_KEY", "AGENT_WORKSPACES_SECRET_KEY")},
 		{name: "restate-secrets", namespace: "restate-" + stack, data: map[string]string{
 			"private.pem":           string(pem),
 			"AWS_ACCESS_KEY_ID":     env.get("SNAPSHOTS_ACCESS_KEY"),
 			"AWS_SECRET_ACCESS_KEY": env.get("SNAPSHOTS_SECRET_KEY"),
 		}},
 		// Garage's RPC secret and admin token, for garage, its web UI and the
-		// objectstore-init jobs, which also make Restate's key and the agent's.
+		// objectstore-init jobs, which also make Restate's key.
 		{name: "garage-secrets", namespace: ns, data: env.pick(
-			"GARAGE_RPC_SECRET", "GARAGE_ADMIN_TOKEN",
-			"SNAPSHOTS_ACCESS_KEY", "SNAPSHOTS_SECRET_KEY", "AGENT_WORKSPACES_ACCESS_KEY", "AGENT_WORKSPACES_SECRET_KEY")},
+			"GARAGE_RPC_SECRET", "GARAGE_ADMIN_TOKEN", "SNAPSHOTS_ACCESS_KEY", "SNAPSHOTS_SECRET_KEY")},
 		{name: "bifrost-secrets", namespace: ns, data: env.pick("BIFROST_ADMIN_PASSWORD", "BIFROST_ENCRYPTION_KEY", "LLM_UPSTREAM_API_KEY", "OPENROUTER_API_KEY")},
 		// CNPG reads a managed role's password from a basic-auth Secret.
 		{name: "bifrost-db", namespace: ns, typ: "kubernetes.io/basic-auth", data: map[string]string{

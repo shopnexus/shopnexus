@@ -22,8 +22,8 @@ server:
   pnvTestNumbers: "true"
   emailSender: log
 serverAi: { memoryRequest: 2Gi, memoryLimit: 3Gi }
-# The agent runtime and package-proxy (templates/agent.yaml), with
-# their keys in secrets/dev/agent-secrets.yaml.
+# The agent runtime and package-proxy (templates/agent.yaml); the
+# runtime holds no key.
 agent: { enabled: true }
 
 # Alerts go to the Telegram group of secrets/dev/grafana-secrets.yaml.

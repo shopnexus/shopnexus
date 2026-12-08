@@ -25,11 +25,12 @@
 #   bifrost    (no host: only the server and the agent call it)
 #
 # The agent (agent-dev, agent-prod; submodule agent) has no host or port:
-# only the server calls it, and it calls the server's API for the
-# shopnexus tools with each turn's token. It runs each turn's bash in a bubblewrap
-# sandbox, keeps each conversation's workspace in the stack's Garage
-# (bucket agent-workspaces, made by objectstore-init-agent-*), and installs
-# the sandbox's npm, PyPI and Go packages through package-proxy-*. Its
+# only the server calls it, and the server runs each turn's shopnexus tool
+# calls itself. It runs each turn's bash in a bubblewrap sandbox, fetches
+# and saves each conversation's workspace at URLs the server presigns on
+# the stack's Garage (the agent holds no bucket key), reaches the internet
+# for the hosts a turn may reach, and installs the sandbox's npm, PyPI and
+# Go packages through package-proxy-*. Its
 # shared settings are infra/stack/env/agent.env and
 # infra/stack/package-proxy/config.yaml, which the chart reads too.
 #
@@ -351,16 +352,6 @@ x-agent: &agent
   healthcheck: *health-server
   restart: unless-stopped
 
-# The agent's Garage key, which objectstore-init-agent-* makes with the
-# admin token.
-x-agent-env-dev: &agent-env-dev
-  S3_ACCESS_KEY: GKa6e7000000000000000000a1
-  S3_SECRET_KEY: a6e7000000000000000000000000000000000000000000000000000000000001
-
-x-agent-env-prod: &agent-env-prod
-  S3_ACCESS_KEY: GKa6e7000000000000000000a1
-  S3_SECRET_KEY: a6e7000000000000000000000000000000000000000000000000000000000001
-
 # The sandbox's npm, PyPI and Go registry (git-pkgs/proxy), with the
 # chart's config. Inside a stack it answers by that name, as its Service
 # does in the cluster.
@@ -582,26 +573,6 @@ services:
       bifrost-keys-dev: { condition: service_completed_successfully }
       bifrost-db-dev: { condition: service_completed_successfully }
 
-  # The agent runtime's bucket, its user and the rule that removes a
-  # workspace 7 days after its last turn (WORKSPACE_* in agent.env).
-  objectstore-init-agent-dev:
-    <<: [*dev, *server-image]
-    entrypoint: ["/objectstore-init"]
-    working_dir: /home/nonroot
-    environment:
-      <<: *server-env-dev
-      OBJECT_STORE_ADMIN_ENDPOINT: http://garage:3903
-      OBJECT_STORE_ADMIN_TOKEN: *garage-admin-token
-      OBJECT_STORE_WEBSITE: "false"
-      OBJECT_STORE_BUCKET: agent-workspaces
-      OBJECT_STORE_ACCESS_KEY: GKa6e7000000000000000000a1
-      OBJECT_STORE_SECRET_KEY: a6e7000000000000000000000000000000000000000000000000000000000001
-      OBJECT_STORE_EXPIRE_DAYS: "7"
-    volumes: [keys-dev:/home/nonroot:ro]
-    depends_on:
-      bifrost-keys-dev: { condition: service_completed_successfully }
-      garage-dev: { condition: service_healthy }
-
   package-proxy-dev:
     <<: [*dev, *package-proxy]
     networks: { dev: { aliases: [package-proxy] } }
@@ -609,10 +580,8 @@ services:
 
   agent-dev:
     <<: [*dev, *agent]
-    environment: *agent-env-dev
     volumes: [agent-workspaces-dev:/var/lib/agent/workspaces]
     depends_on:
-      objectstore-init-agent-dev: { condition: service_completed_successfully }
       package-proxy-dev: { condition: service_healthy }
       bifrost-dev: { condition: service_healthy }
 
@@ -775,26 +744,6 @@ services:
       bifrost-keys-prod: { condition: service_completed_successfully }
       bifrost-db-prod: { condition: service_completed_successfully }
 
-  # The agent runtime's bucket, its user and the rule that removes a
-  # workspace 7 days after its last turn (WORKSPACE_* in agent.env).
-  objectstore-init-agent-prod:
-    <<: [*prod, *server-image]
-    entrypoint: ["/objectstore-init"]
-    working_dir: /home/nonroot
-    environment:
-      <<: *server-env-prod
-      OBJECT_STORE_ADMIN_ENDPOINT: http://garage:3903
-      OBJECT_STORE_ADMIN_TOKEN: *garage-admin-token
-      OBJECT_STORE_WEBSITE: "false"
-      OBJECT_STORE_BUCKET: agent-workspaces
-      OBJECT_STORE_ACCESS_KEY: GKa6e7000000000000000000a1
-      OBJECT_STORE_SECRET_KEY: a6e7000000000000000000000000000000000000000000000000000000000001
-      OBJECT_STORE_EXPIRE_DAYS: "7"
-    volumes: [keys-prod:/home/nonroot:ro]
-    depends_on:
-      bifrost-keys-prod: { condition: service_completed_successfully }
-      garage-prod: { condition: service_healthy }
-
   package-proxy-prod:
     <<: [*prod, *package-proxy]
     networks: { prod: { aliases: [package-proxy] } }
@@ -802,10 +751,8 @@ services:
 
   agent-prod:
     <<: [*prod, *agent]
-    environment: *agent-env-prod
     volumes: [agent-workspaces-prod:/var/lib/agent/workspaces]
     depends_on:
-      objectstore-init-agent-prod: { condition: service_completed_successfully }
       package-proxy-prod: { condition: service_healthy }
       bifrost-prod: { condition: service_healthy }
 

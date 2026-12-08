@@ -77,12 +77,11 @@ func TestSealKeepsItsKeys(t *testing.T) {
 	if first != second {
 		t.Error("a second run changed the secrets")
 	}
-	if want := []string{"agent-secrets", "bifrost-db", "bifrost-secrets", "garage-secrets", "restate-secrets", "server-secrets"}; !slices.Equal(names(t, first), want) {
+	if want := []string{"bifrost-db", "bifrost-secrets", "garage-secrets", "restate-secrets", "server-secrets"}; !slices.Equal(names(t, first), want) {
 		t.Errorf("Secrets = %v, want %v", names(t, first), want)
 	}
 	for _, k := range []string{"JWT_PRIVATE_KEY", "CONSOLE_KEY", "RESTATE_IDENTITY_KEY", "private.pem",
-		"BIFROST_ADMIN_PASSWORD", "BIFROST_ENCRYPTION_KEY", "LLM_UPSTREAM_API_KEY", "OPENROUTER_API_KEY",
-		"AGENT_WORKSPACES_ACCESS_KEY"} {
+		"BIFROST_ADMIN_PASSWORD", "BIFROST_ENCRYPTION_KEY", "LLM_UPSTREAM_API_KEY", "OPENROUTER_API_KEY"} {
 		if !strings.Contains(first, `"`+k+`"`) {
 			t.Errorf("no %s in\n%s", k, first)
 		}
@@ -122,7 +121,7 @@ func TestSealRemakesRustFSKeys(t *testing.T) {
 		data[s.Metadata.Name] = s.Data
 	}
 	unb64 := func(v string) string { b, _ := base64.StdEncoding.DecodeString(v); return string(b) }
-	for _, got := range []string{data["server-secrets"]["OBJECT_STORE_ACCESS_KEY"], data["restate-secrets"]["AWS_ACCESS_KEY_ID"], data["agent-secrets"]["AGENT_WORKSPACES_ACCESS_KEY"]} {
+	for _, got := range []string{data["server-secrets"]["OBJECT_STORE_ACCESS_KEY"], data["restate-secrets"]["AWS_ACCESS_KEY_ID"]} {
 		if k := unb64(got); len(k) != 26 || !strings.HasPrefix(k, "GK") {
 			t.Errorf("a key = %q, want GK and 24 hex digits", k)
 		}
@@ -133,14 +132,11 @@ func TestSealRemakesRustFSKeys(t *testing.T) {
 	if data["garage-secrets"]["SNAPSHOTS_ACCESS_KEY"] != data["restate-secrets"]["AWS_ACCESS_KEY_ID"] {
 		t.Error("the snapshot jobs and Restate have different keys")
 	}
-	if k := data["agent-secrets"]["AGENT_WORKSPACES_ACCESS_KEY"]; k == "" || k != data["garage-secrets"]["AGENT_WORKSPACES_ACCESS_KEY"] {
-		t.Error("the workspaces job and the agent have different keys")
-	}
 	if data["garage-secrets"]["GARAGE_RPC_SECRET"] == "" || data["garage-secrets"]["GARAGE_ADMIN_TOKEN"] == "" {
 		t.Error("garage-secrets lacks the RPC secret or the admin token")
 	}
-	if _, ok := data["agent-secrets"]["AGENT_KEY"]; ok {
-		t.Error("agent-secrets holds AGENT_KEY, which nothing reads")
+	if _, ok := data["agent-secrets"]; ok {
+		t.Error("an agent-secrets Secret, though the agent runtime holds no key")
 	}
 }
 

@@ -40,7 +40,7 @@ eq "$(q "$apps" 'select(.kind=="Application" and .metadata.name=="stack-prod") |
 eq "$(q "$apps" 'select(.kind=="Application") | (.spec.source.repoURL, .spec.sources[].repoURL)' | grep github.com | sort -u | tr '\n' ' ')" "https://github.com/shopnexus/shopnexus.git " "the umbrella's URL"
 eq "$(q "$apps" 'select(.kind=="Application" and .metadata.name=="root") | .spec.ignoreDifferences[0].jsonPointers[0]')" /spec/source/helm/parameters "root keeps Image Updater's parameters"
 eq "$(q "$apps" 'select(.kind=="ImageUpdater") | .spec.applicationRefs[] | select(.namePattern=="stack-dev") | .images[0].commonUpdateSettings.updateStrategy')" digest "dev by digest"
-eq "$(q "$apps" 'select(.kind=="ImageUpdater") | .spec.applicationRefs[] | select(.namePattern=="stack-dev") | .images[].alias' | sort | tr '\n' ' ')" "agent console docs server website " "stack-dev images"
+eq "$(q "$apps" 'select(.kind=="ImageUpdater") | .spec.applicationRefs[] | select(.namePattern=="stack-dev") | .images[].alias' | sort | tr '\n' ' ')" "console docs server website " "stack-dev images (den is pinned: images.agent)"
 # Prod runs one release of the umbrella (.github/workflows/release.yml):
 # Image Updater leaves it alone, stack-prod runs the tag vX.Y.Z, every prod
 # image is pinned by digest with the commit it was built from (X.Y.Z only
@@ -104,12 +104,13 @@ done
 grep -qF -- "IMGPROXY_ALLOWED_SOURCES=http://imgproxy-cache/$bucket/media/" stack/env/imgproxy.env || { echo "FAIL: imgproxy reads another bucket than $bucket" >&2; fails=$((fails + 1)); }
 eq "$(yq '.x-imgproxy-cache.image' ../docker-compose.yml)" "$(yq '.images.nginx.repository + ":" + .images.nginx.tag' stack/values.yaml)" "compose imgproxy-cache image"
 eq "$(yq '.x-package-proxy.image' ../docker-compose.yml)" "$(yq '.images.packageProxy.repository + ":" + .images.packageProxy.tag' stack/values.yaml)" "compose package-proxy image"
-# objectstore-init-agent-* make the bucket and its expiry the runtime reads
-# from env/agent.env, as the chart's job does from the file.
-for s in dev prod; do
-  eq "$(yq ".services.objectstore-init-agent-$s.environment.OBJECT_STORE_BUCKET" ../docker-compose.yml 2>/dev/null)" "$(sed -n 's/^WORKSPACE_BUCKET=//p' stack/env/agent.env)" "compose $s workspace bucket"
-  eq "$(yq ".services.objectstore-init-agent-$s.environment.OBJECT_STORE_EXPIRE_DAYS" ../docker-compose.yml 2>/dev/null)" "$(sed -n 's/^WORKSPACE_EXPIRE_DAYS=//p' stack/env/agent.env)" "compose $s workspace expiry"
+# Every stack runs the den release the server builds against, and compose
+# builds the agent from that release's commit.
+den=$(sed -n 's#^\tgithub.com/den-agent/den v##p' ../server/go.mod)
+for f in stack/values.yaml stack/values-prod.yaml; do
+  eq "$(yq '.images.agent.tag // "'"$den"'"' "$f")" "$den" "$f images.agent.tag (server/go.mod has den v$den)"
 done
+eq "$(git -C .. ls-tree HEAD agent | awk '{print $3}')" "$(git -C ../agent rev-parse "v$den^{commit}" 2>/dev/null)" "the agent submodule (den v$den)"
 for c in ghtk ghn; do
   eq "$(yq ".x-server-env.CARRIER_${c^^}" ../docker-compose.yml)" "$(yq ".server.carriers.$c.mode" stack/values-dev.yaml)" "compose CARRIER_${c^^}"
 done

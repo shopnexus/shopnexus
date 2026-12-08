@@ -9,9 +9,12 @@ Prod has not been released yet: there is no `v*` tag, and `stack-prod` names
 
 ## Dev
 
-1. A push to `main` of `server`, `clients` (website, console), `docs` or
-   `agent` (den, `den-agent/den`) runs that repository's CI. The CI builds the image once and tags it
-   `:main` and `:sha-<commit>`.
+1. A push to `main` of `server`, `clients` (website, console) or `docs`
+   runs that repository's CI. The CI builds the image once and tags it
+   `:main` and `:sha-<commit>`. The agent is den (`den-agent/den`), pinned
+   to the release `server/go.mod` builds against: bump the three together
+   (`go.mod`, `images.agent.tag` in `values.yaml` and `values-prod.yaml`,
+   the `agent` submodule), which `infra/check.sh` checks.
 2. Argo CD Image Updater sees the new `:main` digest and rolls `stack-dev`
    (namespace `shopnexus-dev`) within minutes.
 3. `stack-dev` reads the chart and `values-dev.yaml` from the umbrella's

@@ -2,11 +2,12 @@
        ghcr.io/den-agent/den): the server calls POST /invocations at
        agent:8080, and each turn runs
        in a bubblewrap sandbox inside the pod. It reaches Bifrost, Garage
-       (bucket agent-workspaces) and package-proxy; the sandbox reaches only
-       what the runtime forwards. The server sends each turn's shopnexus
-       tools and runs their calls itself, so the agent never calls the
-       server. Its settings are env/agent.env, which docker-compose.yml
-       reads too; the keys differ from compose and are set here.
+       (only at URLs the server presigns: a turn's skills, files and
+       workspace), package-proxy, and the internet for the hosts a turn
+       may reach; the sandbox reaches only what the runtime forwards. The
+       server sends each turn's shopnexus tools and runs their calls
+       itself, so the agent never calls the server. Its settings are
+       env/agent.env, which docker-compose.yml reads too; it holds no key.
 
        bubblewrap needs what a pod doesn't get by default: the seccomp
        profile seccomp/agent.json (the runtime default plus the
@@ -19,10 +20,6 @@
 {{- range $k, $v := $shared }}
 - { name: {{ $k }}, value: {{ $v | quote }} }
 {{- end }}
-- name: S3_ACCESS_KEY
-  valueFrom: { secretKeyRef: { name: agent-secrets, key: AGENT_WORKSPACES_ACCESS_KEY } }
-- name: S3_SECRET_KEY
-  valueFrom: { secretKeyRef: { name: agent-secrets, key: AGENT_WORKSPACES_SECRET_KEY } }
 {{- end }}
 {{- if .Values.agent.enabled }}
 apiVersion: apps/v1
