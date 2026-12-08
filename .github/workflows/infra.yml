@@ -2,10 +2,10 @@ name: Infra checks
 
 on:
   pull_request:
-    paths: ["infra/**", .github/workflows/infra.yml]
+    paths: ["infra/**", server, agent, .github/workflows/infra.yml]
   push:
     branches: [main]
-    paths: ["infra/**", .github/workflows/infra.yml]
+    paths: ["infra/**", server, agent, .github/workflows/infra.yml]
 
 jobs:
   check:
@@ -26,6 +26,12 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Install helm-unittest
         run: helm plugin install https://github.com/helm-unittest/helm-unittest --version v1.2.1 --verify=false
+      # check.sh compares the chart's den tag with server/go.mod and the agent
+      # submodule with den's release tag; both repos are public.
+      - name: Fetch the server and agent submodules
+        run: |
+          git submodule update --init --depth 1 server agent
+          git -C agent fetch --depth 1 origin "refs/tags/v*:refs/tags/v*"
       - run: infra/check.sh
       # The seal tests run /envgen from the server image on GHCR.
       - run: go -C infra test ./...
