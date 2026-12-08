@@ -12,7 +12,7 @@ images:
   website: { repository: ghcr.io/shopnexus/clients/website, tag: main }
   docs: { repository: ghcr.io/shopnexus/docs, tag: main }
   console: { repository: ghcr.io/shopnexus/clients/console, tag: main }
-  agent: { repository: ghcr.io/den-agent/harness, tag: main }
+  agent: { repository: ghcr.io/den-agent/den, tag: main }
   packageProxy: { repository: ghcr.io/git-pkgs/proxy, tag: v0.11.0 }
   postgres: { repository: paradedb/paradedb, tag: 0.26.4-pg18 }
   restate: { repository: restatedev/restate, tag: 1.8.1 }
@@ -71,7 +71,7 @@ lgtm:
   # grafana-secrets (secrets/<stack>/grafana-secrets.yaml, sealed by hand).
   telegram: false
 
-# The agent runtime (den, repo den-agent/harness; templates/agent.yaml) and its
+# The agent runtime (den, repo den-agent/den; templates/agent.yaml) and its
 # package-proxy. No Ingress: only the server reaches it. Off until the
 # stack's secrets hold its keys (go -C infra run ./cmd/seal <stack>) and the
 # cluster runs its sandbox: a pod with hostUsers: false, an unmasked /proc

@@ -1,5 +1,5 @@
-{{- /* The agent runtime (den: repo den-agent/harness, image
-       ghcr.io/den-agent/harness): the server calls POST /invocations at
+{{- /* The agent runtime (den: repo den-agent/den, image
+       ghcr.io/den-agent/den): the server calls POST /invocations at
        agent:8080, and each turn runs
        in a bubblewrap sandbox inside the pod. It reaches Bifrost, Garage
        (bucket agent-workspaces) and package-proxy; the sandbox reaches only

@@ -68,4 +68,4 @@ spec:
         - { alias: website, imageName: "ghcr.io/shopnexus/clients/website:main", commonUpdateSettings: { updateStrategy: digest }, manifestTargets: { helm: { name: images.website.repository, tag: images.website.tag } } }
         - { alias: docs, imageName: "ghcr.io/shopnexus/docs:main", commonUpdateSettings: { updateStrategy: digest }, manifestTargets: { helm: { name: images.docs.repository, tag: images.docs.tag } } }
         - { alias: console, imageName: "ghcr.io/shopnexus/clients/console:main", commonUpdateSettings: { updateStrategy: digest }, manifestTargets: { helm: { name: images.console.repository, tag: images.console.tag } } }
-        - { alias: agent, imageName: "ghcr.io/den-agent/harness:main", commonUpdateSettings: { updateStrategy: digest }, manifestTargets: { helm: { name: images.agent.repository, tag: images.agent.tag } } }
+        - { alias: agent, imageName: "ghcr.io/den-agent/den:main", commonUpdateSettings: { updateStrategy: digest }, manifestTargets: { helm: { name: images.agent.repository, tag: images.agent.tag } } }

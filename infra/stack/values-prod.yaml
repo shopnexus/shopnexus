@@ -14,7 +14,7 @@ images:
   website: { repository: ghcr.io/shopnexus/clients/website, tag: 0.1.0 }
   docs: { repository: ghcr.io/shopnexus/docs, tag: 0.1.0 }
   console: { repository: ghcr.io/shopnexus/clients/console, tag: 0.1.0 }
-  agent: { repository: ghcr.io/den-agent/harness, tag: 0.1.0 }
+  agent: { repository: ghcr.io/den-agent/den, tag: 0.1.0 }
 replicas:
   server: 3
   website: 2
