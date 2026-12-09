@@ -343,7 +343,7 @@ x-server-env-prod: &server-env-prod
 # turns finish.
 x-agent: &agent
   image: shopnexus-agent:local
-  build: ./agent
+  build: { context: ./agent, target: office }
   env_file: [./infra/stack/env/agent.env]
   security_opt:
     - seccomp=./infra/stack/seccomp/agent.json

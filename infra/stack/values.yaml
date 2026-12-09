@@ -14,7 +14,7 @@ images:
   console: { repository: ghcr.io/shopnexus/clients/console, tag: main }
   # den, an image from outside: a den release, the one server/go.mod
   # builds against (infra/check.sh), in every stack.
-  agent: { repository: ghcr.io/den-agent/den, tag: 0.2.1 }
+  agent: { repository: ghcr.io/den-agent/den, tag: 0.2.2-office }
   packageProxy: { repository: ghcr.io/git-pkgs/proxy, tag: v0.11.0 }
   postgres: { repository: paradedb/paradedb, tag: 0.26.4-pg18 }
   restate: { repository: restatedev/restate, tag: 1.8.1 }

@@ -106,12 +106,13 @@ done
 grep -qF -- "IMGPROXY_ALLOWED_SOURCES=http://imgproxy-cache/$bucket/media/" stack/env/imgproxy.env || { echo "FAIL: imgproxy reads another bucket than $bucket" >&2; fails=$((fails + 1)); }
 eq "$(yq '.x-imgproxy-cache.image' ../docker-compose.yml)" "$(yq '.images.nginx.repository + ":" + .images.nginx.tag' stack/values.yaml)" "compose imgproxy-cache image"
 eq "$(yq '.x-package-proxy.image' ../docker-compose.yml)" "$(yq '.images.packageProxy.repository + ":" + .images.packageProxy.tag' stack/values.yaml)" "compose package-proxy image"
-# Every stack runs the den release the server builds against, and compose
-# builds the agent from that release's commit.
+# Every stack runs the office variant of the den release the server builds
+# against, and compose builds that variant from the release's commit.
 den=$(sed -n 's#^\tgithub.com/den-agent/den v##p' ../server/go.mod)
 for f in stack/values.yaml stack/values-prod.yaml; do
-  eq "$(yq '.images.agent.tag // "'"$den"'"' "$f")" "$den" "$f images.agent.tag (server/go.mod has den v$den)"
+  eq "$(yq '.images.agent.tag' "$f")" "$den-office" "$f images.agent.tag (server/go.mod has den v$den)"
 done
+eq "$(yq '.x-agent.build.target' ../docker-compose.yml 2>/dev/null)" office "compose agent build target"
 eq "$(git -C .. ls-tree HEAD agent | awk '{print $3}')" "$(git -C ../agent rev-parse "v$den^{commit}" 2>/dev/null)" "the agent submodule (den v$den)"
 for c in ghtk ghn; do
   eq "$(yq ".x-server-env.CARRIER_${c^^}" ../docker-compose.yml)" "$(yq ".server.carriers.$c.mode" stack/values-dev.yaml)" "compose CARRIER_${c^^}"
