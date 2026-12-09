@@ -2,7 +2,8 @@
 {{- $up := urlParse ((include "sn.envFile" (dict "root" . "file" "env/bifrost.env") | fromJson).LLM_UPSTREAM_BASE_URL) }}
 {{- $upPort := ternary (regexReplaceAll "^.*:" $up.host "") (ternary "443" "80" (eq $up.scheme "https")) (contains ":" $up.host) }}
 # Ingress is denied unless a policy below admits it. Egress stays open but
-# for Bifrost's (bifrost-egress) and the agent's (agent-egress).
+# for Bifrost's (bifrost-egress), the agent's (agent-egress) and
+# SearXNG's (searxng-egress).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -15,7 +16,7 @@ spec:
 # Pods of this stack reach each other: server to postgres, the jobs,
 # postgres replication, imgproxy to its cache. The server and the agent
 # take only the ports to-server and to-agent open,
-# package-proxy only the agent, imgproxy only its cache, Garage only
+# package-proxy only the agent, SearXNG only the server, imgproxy only its cache, Garage only
 # to-garage's callers and lgtm only OTLP. pgweb, Garage's web UI and
 # Grafana trust the console's gate, so only Traefik reaches them. Bifrost
 # takes only to-bifrost's callers.
@@ -27,7 +28,7 @@ metadata:
 spec:
   podSelector:
     matchExpressions:
-      - { key: app.kubernetes.io/name, operator: NotIn, values: [server, server-ai, agent, package-proxy, pgweb, imgproxy, lgtm, bifrost, garage, garage-webui] }
+      - { key: app.kubernetes.io/name, operator: NotIn, values: [server, server-ai, agent, package-proxy, searxng, pgweb, imgproxy, lgtm, bifrost, garage, garage-webui] }
   ingress:
     - from:
         - podSelector: {}
@@ -165,6 +166,22 @@ spec:
     - from:
         - podSelector:
             matchLabels: { app.kubernetes.io/name: agent }
+      ports:
+        - { protocol: TCP, port: 8080 }
+---
+# SearXNG answers the server's web searches only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: to-searxng
+  labels: {{- include "sn.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: searxng }
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: server }
       ports:
         - { protocol: TCP, port: 8080 }
 ---
@@ -338,3 +355,30 @@ spec:
       ports:
         - { protocol: TCP, port: 443 }
         - { protocol: TCP, port: 80 }
+---
+# SearXNG reaches DNS and public HTTPS for its engines, nothing in the
+# stack or the cluster.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: searxng-egress
+  labels: {{- include "sn.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: searxng }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { protocol: TCP, port: 443 }

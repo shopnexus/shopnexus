@@ -77,7 +77,7 @@ func TestSealKeepsItsKeys(t *testing.T) {
 	if first != second {
 		t.Error("a second run changed the secrets")
 	}
-	if want := []string{"bifrost-db", "bifrost-secrets", "garage-secrets", "restate-secrets", "server-secrets"}; !slices.Equal(names(t, first), want) {
+	if want := []string{"bifrost-db", "bifrost-secrets", "garage-secrets", "restate-secrets", "searxng-secrets", "server-secrets"}; !slices.Equal(names(t, first), want) {
 		t.Errorf("Secrets = %v, want %v", names(t, first), want)
 	}
 	for _, k := range []string{"JWT_PRIVATE_KEY", "CONSOLE_KEY", "RESTATE_IDENTITY_KEY", "private.pem",
@@ -134,6 +134,9 @@ func TestSealRemakesRustFSKeys(t *testing.T) {
 	}
 	if data["garage-secrets"]["GARAGE_RPC_SECRET"] == "" || data["garage-secrets"]["GARAGE_ADMIN_TOKEN"] == "" {
 		t.Error("garage-secrets lacks the RPC secret or the admin token")
+	}
+	if k := unb64(data["searxng-secrets"]["SEARXNG_SECRET"]); len(k) != 64 {
+		t.Errorf("SearXNG's secret key = %q, want 64 hex digits", k)
 	}
 	if _, ok := data["agent-secrets"]; ok {
 		t.Error("an agent-secrets Secret, though the agent runtime holds no key")

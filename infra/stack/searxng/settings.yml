@@ -1,0 +1,24 @@
+# SearXNG: the console agent's web search, read by the chart
+# (templates/searxng.yaml) and by docker-compose.yml. Only the server asks
+# it, over its JSON API; nothing routes to it from outside.
+#
+# The secret key differs per stack, so it is not here: SEARXNG_SECRET comes
+# from the stack's secrets (the keys volume in compose, searxng-secrets in
+# the cluster).
+use_default_settings: true
+general:
+  instance_name: search
+server:
+  # Internal, behind a NetworkPolicy: no bot limiter, no public features.
+  limiter: false
+  public_instance: false
+  image_proxy: false
+search:
+  formats: [json]
+  safe_search: 1
+  autocomplete: ""
+  favicon_resolver: ""
+outgoing:
+  # The server waits 10 s for a search; a slow engine is dropped first.
+  request_timeout: 3.0
+  max_request_timeout: 6.0

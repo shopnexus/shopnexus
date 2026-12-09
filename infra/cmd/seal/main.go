@@ -5,7 +5,7 @@
 // It keeps the stack's keys in the git-ignored stack/secrets/<stack>.env and
 // <stack>.restate.pem. On first use it copies example.env; every run makes
 // the keys still missing, so a second run seals the same values. Then it
-// writes seven Secrets, sealed by kubeseal for the cluster kubectl points at,
+// writes six Secrets, sealed by kubeseal for the cluster kubectl points at,
 // to stack/secrets/<stack>/. -dry-run prints the plain Secrets instead and
 // needs no cluster.
 package main
@@ -113,6 +113,7 @@ func seal(stack string, o opts, out io.Writer) error {
 		{"BIFROST_ADMIN_PASSWORD", "", 24}, // Bifrost's admin API and UI; the server signs in with it
 		{"BIFROST_ENCRYPTION_KEY", "", 32}, // fixed once set: Bifrost's stored keys are encrypted with it
 		{"BIFROST_DB_PASSWORD", "", 24},
+		{"SEARXNG_SECRET", "", 32}, // SearXNG's secret key
 	} {
 		if env.get(k.name) == "" {
 			b := make([]byte, k.bytes)
@@ -157,6 +158,7 @@ func seal(stack string, o opts, out io.Writer) error {
 		{name: "garage-secrets", namespace: ns, data: env.pick(
 			"GARAGE_RPC_SECRET", "GARAGE_ADMIN_TOKEN", "SNAPSHOTS_ACCESS_KEY", "SNAPSHOTS_SECRET_KEY")},
 		{name: "bifrost-secrets", namespace: ns, data: env.pick("BIFROST_ADMIN_PASSWORD", "BIFROST_ENCRYPTION_KEY", "LLM_UPSTREAM_API_KEY", "OPENROUTER_API_KEY")},
+		{name: "searxng-secrets", namespace: ns, data: env.pick("SEARXNG_SECRET")},
 		// CNPG reads a managed role's password from a basic-auth Secret.
 		{name: "bifrost-db", namespace: ns, typ: "kubernetes.io/basic-auth", data: map[string]string{
 			"username": "bifrost",

@@ -1,5 +1,5 @@
-suite: agent runtime and package-proxy
-templates: [agent.yaml, package-proxy.yaml, jobs.yaml]
+suite: agent runtime, package-proxy and SearXNG
+templates: [agent.yaml, package-proxy.yaml, searxng.yaml, jobs.yaml]
 release: { namespace: shopnexus-dev }
 values: [../values-dev.yaml, values-test.yaml]
 set: { agent.enabled: true }
@@ -11,6 +11,8 @@ tests:
         template: agent.yaml
       - hasDocuments: { count: 0 }
         template: package-proxy.yaml
+      - hasDocuments: { count: 0 }
+        template: searxng.yaml
       - hasDocuments: { count: 3 }
         template: jobs.yaml
   - it: runs one pod that stops before the next starts, since a conversation's lock is in the process
@@ -83,6 +85,29 @@ tests:
       - equal: { path: 'spec.template.spec.containers[0].args', value: [-config, /etc/proxy/config.yaml] }
         documentSelector: { path: kind, value: Deployment }
       - equal: { path: spec.template.spec.securityContext.runAsUser, value: 1000 }
+        documentSelector: { path: kind, value: Deployment }
+      - equal: { path: 'spec.ports[0].port', value: 8080 }
+        documentSelector: { path: kind, value: Service }
+  # The secret key differs per stack, so it is a Secret, not in the shared
+  # settings; nothing routes to SearXNG.
+  - it: runs SearXNG with the shared settings and its stack's secret key, as its image's user
+    template: searxng.yaml
+    asserts:
+      - exists: { path: 'data["settings.yml"]' }
+        documentSelector: { path: kind, value: ConfigMap }
+      - notMatchRegex: { path: 'data["settings.yml"]', pattern: 'secret_key' }
+        documentSelector: { path: kind, value: ConfigMap }
+      - equal: { path: 'spec.template.spec.containers[0].image', value: "searxng/searxng:2026.12.6-410179429" }
+        documentSelector: { path: kind, value: Deployment }
+      - equal:
+          path: 'spec.template.spec.containers[0].env'
+          value: [{ name: SEARXNG_SECRET, valueFrom: { secretKeyRef: { name: searxng-secrets, key: SEARXNG_SECRET } } }]
+        documentSelector: { path: kind, value: Deployment }
+      - equal: { path: spec.template.spec.securityContext.runAsUser, value: 977 }
+        documentSelector: { path: kind, value: Deployment }
+      - contains:
+          path: 'spec.template.spec.containers[0].volumeMounts'
+          content: { name: config, mountPath: /etc/searxng/settings.yml, subPath: settings.yml, readOnly: true }
         documentSelector: { path: kind, value: Deployment }
       - equal: { path: 'spec.ports[0].port', value: 8080 }
         documentSelector: { path: kind, value: Service }

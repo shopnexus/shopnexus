@@ -23,6 +23,7 @@
 #   restate    http://restate.shopnexus.localhost:56481   http://restate.shopnexus.localhost:56480
 #   s3         http://s3.shopnexus.localhost:56481        http://s3.shopnexus.localhost:56480
 #   bifrost    (no host: only the server and the agent call it)
+#   searxng    (no host: only the server calls it)
 #
 # The agent (agent-dev, agent-prod; submodule agent) has no host or port:
 # only the server calls it, and the server runs each turn's shopnexus tool
@@ -33,6 +34,11 @@
 # Go packages through package-proxy-*. Its
 # shared settings are infra/stack/env/agent.env and
 # infra/stack/package-proxy/config.yaml, which the chart reads too.
+#
+# The agent's web search is SearXNG (searxng-dev, searxng-prod), which only
+# the server asks, by its JSON API. Its settings are
+# infra/stack/searxng/settings.yml, which the chart reads too; its secret
+# key differs per stack, so searxng-keys-* adds it to the keys volume.
 #
 # The website's photos are at <website>/_img/, as in the cluster: Caddy
 # sends that path to imgproxy-cache-* (nginx), which keeps each answer of
@@ -76,8 +82,8 @@
 # the stack's data and keys.
 #
 # Image versions of Postgres, Restate, Garage and its web UI, Bifrost, imgproxy and its
-# nginx, and package-proxy follow infra/stack/values.yaml; infra/check.sh
-# fails when they differ.
+# nginx, package-proxy and SearXNG follow infra/stack/values.yaml;
+# infra/check.sh fails when they differ.
 name: shopnexus
 
 # ── building blocks ──
@@ -363,6 +369,32 @@ x-package-proxy: &package-proxy
   healthcheck: { <<: *health, test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"] }
   restart: unless-stopped
 
+# SearXNG with the chart's settings. Inside a stack it answers as searxng,
+# as its Service does in the cluster. It runs as the keys volume's user, to
+# read its secret key there.
+x-searxng: &searxng
+  image: searxng/searxng:2026.12.6-410179429
+  user: "65532:0"
+  entrypoint: ["sh", "-ec", "export $$(grep -E '^SEARXNG_SECRET=' /keys/.env); exec /usr/local/searxng/entrypoint.sh"]
+  configs:
+    - { source: searxng, target: /etc/searxng/settings.yml }
+  tmpfs: [/var/cache/searxng]
+  healthcheck: { <<: *health, test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/healthz"] }
+  restart: unless-stopped
+
+# Adds SearXNG's secret key to the keys volume's .env when missing, as the
+# keys service's user.
+x-searxng-keys: &searxng-keys
+  image: searxng/searxng:2026.12.6-410179429
+  user: "65532:65532"
+  entrypoint:
+    - sh
+    - -ec
+    - |
+      f=/keys/.env
+      grep -q '^SEARXNG_SECRET=.' "$$f" || echo "SEARXNG_SECRET=$$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')" >>"$$f"
+  restart: "no"
+
 # Creates a database in the stack's Postgres when it is missing.
 x-create-db: &create-db
   image: paradedb/paradedb:0.26.4-pg18
@@ -585,6 +617,21 @@ services:
       package-proxy-dev: { condition: service_healthy }
       bifrost-dev: { condition: service_healthy }
 
+  searxng-keys-dev:
+    <<: [*dev, *searxng-keys]
+    volumes: [keys-dev:/keys]
+    depends_on:
+      bifrost-keys-dev: { condition: service_completed_successfully }
+
+  searxng-dev:
+    <<: [*dev, *searxng]
+    networks: { dev: { aliases: [searxng] } }
+    # For a server run on the host (make run in server/).
+    ports: ["127.0.0.1:56483:8080"]
+    volumes: [keys-dev:/keys:ro]
+    depends_on:
+      searxng-keys-dev: { condition: service_completed_successfully }
+
   imgproxy-dev:
     <<: [*dev, *imgproxy]
     networks: { dev: { aliases: [imgproxy] } }
@@ -756,6 +803,19 @@ services:
       package-proxy-prod: { condition: service_healthy }
       bifrost-prod: { condition: service_healthy }
 
+  searxng-keys-prod:
+    <<: [*prod, *searxng-keys]
+    volumes: [keys-prod:/keys]
+    depends_on:
+      bifrost-keys-prod: { condition: service_completed_successfully }
+
+  searxng-prod:
+    <<: [*prod, *searxng]
+    networks: { prod: { aliases: [searxng] } }
+    volumes: [keys-prod:/keys:ro]
+    depends_on:
+      searxng-keys-prod: { condition: service_completed_successfully }
+
   imgproxy-prod:
     <<: [*prod, *imgproxy]
     networks: { prod: { aliases: [imgproxy] } }
@@ -860,6 +920,8 @@ networks:
 configs:
   package-proxy:
     file: ./infra/stack/package-proxy/config.yaml
+  searxng:
+    file: ./infra/stack/searxng/settings.yml
   imgproxy-nginx:
     file: ./infra/stack/imgproxy/nginx.conf
   garage:

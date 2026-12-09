@@ -1,0 +1,78 @@
+{{- /* SearXNG is the console agent's web search. Only the server reaches it
+       (to-searxng), over its JSON API, and it reaches DNS and public HTTPS
+       for its engines (searxng-egress); no route leads to it. Its settings
+       are searxng/settings.yml, which docker-compose.yml reads too, and its
+       secret key is SEARXNG_SECRET of searxng-secrets (infra/cmd/seal).
+       Off until agent.enabled. */ -}}
+{{- if .Values.agent.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: searxng
+  labels: {{- include "sn.labels" . | nindent 4 }}
+data:
+  settings.yml: {{ .Files.Get "searxng/settings.yml" | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: searxng
+  labels: {{- include "sn.labels" . | nindent 4 }}
+  annotations: {{- include "sn.wave" "2" | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: searxng }
+  template:
+    metadata:
+      labels: {{- include "sn.podLabels" (dict "root" . "name" "searxng") | nindent 8 }}
+      annotations:
+        checksum/config: {{ .Files.Get "searxng/settings.yml" | sha256sum | trunc 16 }}
+    spec:
+      affinity:
+        {{- include "sn.preferRole" "app" | nindent 8 }}
+      # The image's user, which owns /etc/searxng and /var/cache/searxng.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 977
+        runAsGroup: 977
+        fsGroup: 977
+      containers:
+        - name: searxng
+          image: {{ include "sn.image" .Values.images.searxng }}
+          env:
+            - name: SEARXNG_SECRET
+              valueFrom: { secretKeyRef: { name: searxng-secrets, key: SEARXNG_SECRET } }
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: config, mountPath: /etc/searxng/settings.yml, subPath: settings.yml, readOnly: true }
+            - { name: cache, mountPath: /var/cache/searxng }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+      volumes:
+        - name: config
+          configMap: { name: searxng }
+        - name: cache
+          emptyDir: { sizeLimit: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: searxng
+  labels: {{- include "sn.labels" . | nindent 4 }}
+spec:
+  selector: { app.kubernetes.io/name: searxng }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+{{- end }}
