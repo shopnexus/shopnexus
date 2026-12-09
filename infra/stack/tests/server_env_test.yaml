@@ -132,7 +132,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.metadata.annotations["checksum/env"]
-          value: 889d6037254fcbc6
+          value: 4e75d5a9718bd03d
   - it: rolls the server when the configuration changes
     documentIndex: 1
     values: [../values-prod.yaml, values-test.yaml]
@@ -140,7 +140,7 @@ tests:
     asserts:
       - notEqual:
           path: spec.template.metadata.annotations["checksum/env"]
-          value: 889d6037254fcbc6
+          value: 4e75d5a9718bd03d
   # The reconciler calls Bifrost's admin API with the password Bifrost
   # itself reads.
   - it: reaches Bifrost's admin API with its admin password
