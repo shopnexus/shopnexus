@@ -14,7 +14,7 @@ images:
   console: { repository: ghcr.io/shopnexus/clients/console, tag: main }
   # den, an image from outside: a den release, the one server/go.mod
   # builds against (infra/check.sh), in every stack.
-  agent: { repository: ghcr.io/den-agent/den, tag: 0.2.4-office }
+  agent: { repository: ghcr.io/den-agent/den, tag: 0.2.5-office }
   packageProxy: { repository: ghcr.io/git-pkgs/proxy, tag: v0.11.0 }
   # SearXNG ships every commit; the tag is its date and commit.
   searxng: { repository: searxng/searxng, tag: 2026.12.6-410179429 }

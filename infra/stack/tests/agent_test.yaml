@@ -23,7 +23,7 @@ tests:
       - equal: { path: spec.replicas, value: 1 }
       - equal: { path: spec.strategy.type, value: Recreate }
       - equal: { path: 'metadata.annotations["argocd.argoproj.io/sync-wave"]', value: "2" }
-      - equal: { path: 'spec.template.spec.containers[0].image', value: ghcr.io/den-agent/den:0.2.4-office }
+      - equal: { path: 'spec.template.spec.containers[0].image', value: ghcr.io/den-agent/den:0.2.5-office }
       - equal: { path: spec.template.spec.terminationGracePeriodSeconds, value: 300 }
   # bwrap needs user namespaces (the Localhost seccomp profile) and a fresh
   # /proc (Unmasked, which needs the pod's own user namespace).
