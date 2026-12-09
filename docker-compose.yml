@@ -845,7 +845,7 @@ services:
       TEST_OBJECT_STORE_PUBLIC_ENDPOINT: http://garage-test:3900
       TEST_OBJECT_STORE_ADMIN_ENDPOINT: http://garage-test:3903
       TEST_OBJECT_STORE_ADMIN_TOKEN: local-garage-admin
-      TEST_MEDIA_PUBLIC_URL: http://garage-test:3900/server-test
+      TEST_MEDIA_PUBLIC_URL: http://garage-test:3902
     volumes: [./server:/src:ro, keys-test:/keys:ro, go-build-test:/root/.cache/go-build]
     depends_on:
       postgres-test: { condition: service_healthy }
