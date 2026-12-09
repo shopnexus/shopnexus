@@ -48,7 +48,7 @@ eq "$(q "$apps" 'select(.kind=="ImageUpdater") | .spec.applicationRefs[] | selec
 eq "$(q "$apps" 'select(.kind=="ImageUpdater") | .spec.applicationRefs[].namePattern' | sort | tr '\n' ' ')" "stack-dev " "Image Updater moves dev only"
 release=$(q "$apps" 'select(.kind=="Application" and .metadata.name=="stack-prod") | .spec.source.targetRevision')
 [[ $release =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "FAIL: stack-prod's targetRevision $release is not vX.Y.Z" >&2; fails=$((fails + 1)); }
-for i in server website docs console agent; do
+for i in server website docs console; do # den: its own release, checked below
   pin=$(yq ".images.$i.tag + \" \" + (.images.$i.commit // \"\")" stack/values-prod.yaml)
   [[ $pin =~ ^sha256:[0-9a-f]{64}\ [0-9a-f]{40}$ || $pin == "${release#v} " ]] ||
     { echo "FAIL: values-prod $i is '$pin', not a digest and its commit" >&2; fails=$((fails + 1)); }
