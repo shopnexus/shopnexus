@@ -2,7 +2,7 @@
   keeps each browser on one pod: its session refresh runs once per pod. The
   website and the console call the API, so they roll after the server. */ -}}
 {{- $apps := list
-  (dict "name" "website" "port" 3000 "image" .Values.images.website "replicas" .Values.replicas.website "sticky" true "wave" "3")
+  (dict "name" "website" "port" 3000 "image" .Values.images.website "replicas" .Values.replicas.website "sticky" true "wave" "3" "env" (dict "INDEX_CATALOG" (toString .Values.indexCatalog)))
   (dict "name" "docs" "port" 80 "image" .Values.images.docs "replicas" .Values.replicas.docs "wave" "2") }}
 {{- if .Values.console.enabled }}
 {{- $apps = append $apps (dict "name" "console" "port" .Values.console.port "image" .Values.images.console "replicas" .Values.replicas.console "wave" "3") }}
@@ -31,6 +31,12 @@ spec:
           image: {{ include "sn.image" .image }}
           ports:
             - { name: http, containerPort: {{ .port }} }
+          {{- with .env }}
+          env:
+            {{- range $k, $v := . }}
+            - { name: {{ $k }}, value: {{ $v | quote }} }
+            {{- end }}
+          {{- end }}
           readinessProbe:
             tcpSocket: { port: http }
             initialDelaySeconds: 2

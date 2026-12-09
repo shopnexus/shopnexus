@@ -55,6 +55,9 @@ garage:
 
 # Whether search engines may index domain. Alias domains never are.
 indexed: false
+# false keeps listings, sellers and the category pages they fill out of
+# search engines while the rest of an indexed domain stays in.
+indexCatalog: true
 # Other domains serving the same stack, with noindex (templates/aliases.yaml).
 aliasDomains: []
 

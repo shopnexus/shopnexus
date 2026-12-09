@@ -113,6 +113,22 @@ tests:
       - equal:
           path: spec.replicas
           value: 1
+  - it: keeps dev's made-up catalog out of search engines
+    template: web.yaml
+    documentIndex: 0
+    values: [../values-dev.yaml, values-test.yaml]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: INDEX_CATALOG, value: "false" }
+  - it: lets search engines index prod's catalog
+    template: web.yaml
+    documentIndex: 0
+    values: [../values-prod.yaml, values-test.yaml]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: INDEX_CATALOG, value: "true" }
   # A release pins each prod image by digest; before the first one they are X.Y.Z.
   - it: runs the prod docs and console from the release's images
     template: web.yaml

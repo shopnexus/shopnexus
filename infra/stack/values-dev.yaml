@@ -1,9 +1,11 @@
 stack: dev
 # Temporary: dev serves the prod domain, indexed, until prod runs from a
 # release tag. Then domain goes back to dev.shopnexus.id.vn, without
-# indexed and aliasDomains.
+# indexed, indexCatalog and aliasDomains.
 domain: shopnexus.id.vn
 indexed: true
+# Dev's listings are made up: only the fixed pages get indexed.
+indexCatalog: false
 aliasDomains: [dev.shopnexus.id.vn]
 appEnv: dev
 server:
