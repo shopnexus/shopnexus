@@ -4,9 +4,6 @@
 [submodule "server"]
 	path = server
 	url = https://github.com/shopnexus/server.git
-[submodule "agent-legacy"]
-	path = agent-legacy
-	url = https://github.com/shopnexus/agent-legacy.git
 [submodule "clients"]
 	path = clients
 	url = https://github.com/shopnexus/clients.git

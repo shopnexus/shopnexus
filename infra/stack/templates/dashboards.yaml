@@ -119,6 +119,15 @@ spec:
           readinessProbe:
             httpGet: { path: /api/health, port: grafana }
             initialDelaySeconds: 25
+          # One script runs every part; when Loki, Tempo or Prometheus dies
+          # alone the pod stays up, so this restarts it.
+          livenessProbe:
+            exec:
+              command: [sh, -c, "curl -sf localhost:3100/ready && curl -sf localhost:3200/ready && curl -sf localhost:9090/-/ready"]
+            initialDelaySeconds: 90
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 4
           volumeMounts:
             - { name: data, mountPath: /data }
             - name: dashboards
