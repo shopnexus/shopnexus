@@ -57,6 +57,10 @@ MEDIA_PUBLIC_URL: https://{{ include "sn.host" (dict "root" . "sub" "media") }}/
        network policy to-agent lets only the server reach it.
        With agent.enabled off the server answers a question with 503. */}}
 AGENT_URL: http://agent:8080
+{{- /* The docs site the console agent's docs skill is read from, in the
+       stack, and its public address, which the skill's answers link. */}}
+DOCS_URL: http://docs
+DOCS_PUBLIC_URL: https://{{ include "sn.host" (dict "root" . "sub" "docs") }}
 {{- /* Each carrier's switch. A carrier live takes its URL from the values
        and its partner token and webhook secret from server-secrets; fake
        and off leave all its settings empty. */}}

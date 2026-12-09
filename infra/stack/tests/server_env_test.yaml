@@ -96,6 +96,8 @@ tests:
       - exists: { path: data.TRUST_CALL_TIMEOUT }
       - exists: { path: data.AGENT_URL }
       - exists: { path: data.SEARXNG_URL }
+      - exists: { path: data.DOCS_URL }
+      - exists: { path: data.DOCS_PUBLIC_URL }
       - exists: { path: data.GATEWAY_URL }
       - exists: { path: data.GATEWAY_ADMIN_USERNAME }
       - exists: { path: data.CARRIER_GHTK }
@@ -133,7 +135,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.metadata.annotations["checksum/env"]
-          value: c635da6d01504ca0
+          value: 2c05a33a34e0de81
   - it: rolls the server when the configuration changes
     documentIndex: 1
     values: [../values-prod.yaml, values-test.yaml]
@@ -141,7 +143,7 @@ tests:
     asserts:
       - notEqual:
           path: spec.template.metadata.annotations["checksum/env"]
-          value: c635da6d01504ca0
+          value: 2c05a33a34e0de81
   # The reconciler calls Bifrost's admin API with the password Bifrost
   # itself reads.
   - it: reaches Bifrost's admin API with its admin password

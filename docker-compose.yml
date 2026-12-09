@@ -325,6 +325,9 @@ x-server-env-dev: &server-env-dev
   MEDIA_PUBLIC_URL: http://media.shopnexus.localhost:56481/shopnexus
   AGENT_URL: http://agent-dev:8080
   API_PUBLIC_URL: http://api.shopnexus.localhost:56481
+  # The docs site the agent's docs skill is read from, and where it links.
+  DOCS_URL: http://docs-dev:4321
+  DOCS_PUBLIC_URL: http://docs.shopnexus.localhost:56481
 
 x-server-env-prod: &server-env-prod
   <<: *server-env
@@ -342,6 +345,8 @@ x-server-env-prod: &server-env-prod
   MEDIA_PUBLIC_URL: http://media.shopnexus.localhost:56480/shopnexus
   AGENT_URL: http://agent-prod:8080
   API_PUBLIC_URL: http://api.shopnexus.localhost:56480
+  DOCS_URL: http://docs-prod
+  DOCS_PUBLIC_URL: http://docs.shopnexus.localhost:56480
 
 # The agent: one turn per POST /v1/turns. bwrap needs user namespaces and
 # a fresh /proc, so the container gets the seccomp profile that allows them
