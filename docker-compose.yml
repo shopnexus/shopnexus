@@ -504,7 +504,7 @@ services:
     build:
       context: ./server
       dockerfile_inline: |
-        FROM golang:1.27.3-trixie
+        FROM golang:1.27.5-trixie
         RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
         RUN go install github.com/air-verse/air@v1.67.4
         # GEOIP_DB in server.env, as the server image has it.
@@ -871,7 +871,7 @@ services:
     build:
       context: ./server
       dockerfile_inline: |
-        FROM golang:1.27.3
+        FROM golang:1.27.5
         # ai/speech and ai/frames tests shell out to ffmpeg.
         RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
         WORKDIR /src
