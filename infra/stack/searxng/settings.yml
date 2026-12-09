@@ -3,8 +3,8 @@
 # it, over its JSON API; nothing routes to it from outside.
 #
 # The secret key differs per stack, so it is not here: SEARXNG_SECRET comes
-# from the stack's secrets (the keys volume in compose, searxng-secrets in
-# the cluster).
+# from searxng-secrets in the cluster, and from SearXNG's own volume in
+# compose.
 use_default_settings: true
 general:
   instance_name: search

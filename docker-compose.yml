@@ -37,8 +37,8 @@
 #
 # The agent's web search is SearXNG (searxng-dev, searxng-prod), which only
 # the server asks, by its JSON API. Its settings are
-# infra/stack/searxng/settings.yml, which the chart reads too; its secret
-# key differs per stack, so searxng-keys-* adds it to the keys volume.
+# infra/stack/searxng/settings.yml, which the chart reads too; it makes its
+# own secret key in its stack's volume on first start.
 #
 # The website's photos are at <website>/_img/, as in the cluster: Caddy
 # sends that path to imgproxy-cache-* (nginx), which keeps each answer of
@@ -369,31 +369,25 @@ x-package-proxy: &package-proxy
   healthcheck: { <<: *health, test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"] }
   restart: unless-stopped
 
-# SearXNG with the chart's settings. Inside a stack it answers as searxng,
-# as its Service does in the cluster. It runs as the keys volume's user, to
-# read its secret key there.
+# SearXNG with the chart's settings, as the image's searxng user (977) as in
+# the chart; inside a stack it answers as searxng. Its secret key lives in
+# its own volume, which the image's user owns. Compose cannot hold its
+# egress to 443 as the chart's NetworkPolicy does.
 x-searxng: &searxng
   image: searxng/searxng:2026.12.6-410179429
-  user: "65532:0"
-  entrypoint: ["sh", "-ec", "export $$(grep -E '^SEARXNG_SECRET=' /keys/.env); exec /usr/local/searxng/entrypoint.sh"]
-  configs:
-    - { source: searxng, target: /etc/searxng/settings.yml }
-  tmpfs: [/var/cache/searxng]
-  healthcheck: { <<: *health, test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/healthz"] }
-  restart: unless-stopped
-
-# Adds SearXNG's secret key to the keys volume's .env when missing, as the
-# keys service's user.
-x-searxng-keys: &searxng-keys
-  image: searxng/searxng:2026.12.6-410179429
-  user: "65532:65532"
+  user: "977:977"
   entrypoint:
     - sh
     - -ec
     - |
-      f=/keys/.env
-      grep -q '^SEARXNG_SECRET=.' "$$f" || echo "SEARXNG_SECRET=$$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')" >>"$$f"
-  restart: "no"
+      f=/var/cache/searxng/.secret
+      [ -s "$$f" ] || (umask 077 && head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$$f")
+      export SEARXNG_SECRET="$$(cat "$$f")"
+      exec /usr/local/searxng/entrypoint.sh
+  configs:
+    - { source: searxng, target: /etc/searxng/settings.yml }
+  healthcheck: { <<: *health, test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/healthz"] }
+  restart: unless-stopped
 
 # Creates a database in the stack's Postgres when it is missing.
 x-create-db: &create-db
@@ -617,20 +611,12 @@ services:
       package-proxy-dev: { condition: service_healthy }
       bifrost-dev: { condition: service_healthy }
 
-  searxng-keys-dev:
-    <<: [*dev, *searxng-keys]
-    volumes: [keys-dev:/keys]
-    depends_on:
-      bifrost-keys-dev: { condition: service_completed_successfully }
-
   searxng-dev:
     <<: [*dev, *searxng]
     networks: { dev: { aliases: [searxng] } }
     # For a server run on the host (make run in server/).
     ports: ["127.0.0.1:56483:8080"]
-    volumes: [keys-dev:/keys:ro]
-    depends_on:
-      searxng-keys-dev: { condition: service_completed_successfully }
+    volumes: [searxng-dev:/var/cache/searxng]
 
   imgproxy-dev:
     <<: [*dev, *imgproxy]
@@ -803,18 +789,10 @@ services:
       package-proxy-prod: { condition: service_healthy }
       bifrost-prod: { condition: service_healthy }
 
-  searxng-keys-prod:
-    <<: [*prod, *searxng-keys]
-    volumes: [keys-prod:/keys]
-    depends_on:
-      bifrost-keys-prod: { condition: service_completed_successfully }
-
   searxng-prod:
     <<: [*prod, *searxng]
     networks: { prod: { aliases: [searxng] } }
-    volumes: [keys-prod:/keys:ro]
-    depends_on:
-      searxng-keys-prod: { condition: service_completed_successfully }
+    volumes: [searxng-prod:/var/cache/searxng]
 
   imgproxy-prod:
     <<: [*prod, *imgproxy]
@@ -1052,6 +1030,7 @@ volumes:
   console-node-modules-dev:
   agent-workspaces-dev:
   package-proxy-dev:
+  searxng-dev:
   lgtm-dev:
   postgres-prod:
   garage-prod:
@@ -1061,5 +1040,6 @@ volumes:
   lgtm-prod:
   agent-workspaces-prod:
   package-proxy-prod:
+  searxng-prod:
   keys-test:
   go-build-test:

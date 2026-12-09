@@ -106,9 +106,7 @@ done
 grep -qF -- "IMGPROXY_ALLOWED_SOURCES=http://imgproxy-cache/$bucket/media/" stack/env/imgproxy.env || { echo "FAIL: imgproxy reads another bucket than $bucket" >&2; fails=$((fails + 1)); }
 eq "$(yq '.x-imgproxy-cache.image' ../docker-compose.yml)" "$(yq '.images.nginx.repository + ":" + .images.nginx.tag' stack/values.yaml)" "compose imgproxy-cache image"
 eq "$(yq '.x-package-proxy.image' ../docker-compose.yml)" "$(yq '.images.packageProxy.repository + ":" + .images.packageProxy.tag' stack/values.yaml)" "compose package-proxy image"
-for b in searxng searxng-keys; do
-  eq "$(yq ".x-$b.image" ../docker-compose.yml)" "$(yq '.images.searxng.repository + ":" + .images.searxng.tag' stack/values.yaml)" "compose $b image"
-done
+eq "$(yq '.x-searxng.image' ../docker-compose.yml)" "$(yq '.images.searxng.repository + ":" + .images.searxng.tag' stack/values.yaml)" "compose searxng image"
 # Every stack runs the office variant of the den release the server builds
 # against, and compose builds that variant from the release's commit.
 den=$(sed -n 's#^\tgithub.com/den-agent/den v##p' ../server/go.mod)
