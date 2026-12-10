@@ -119,11 +119,11 @@ spec:
           readinessProbe:
             httpGet: { path: /api/health, port: grafana }
             initialDelaySeconds: 25
-          # One script runs every part; when Loki, Tempo or Prometheus dies
-          # alone the pod stays up, so this restarts it.
+          # One script runs every part; when Grafana, Loki, Tempo or Prometheus
+          # dies alone the pod stays up, so this restarts it.
           livenessProbe:
             exec:
-              command: [sh, -c, "curl -sf localhost:3100/ready && curl -sf localhost:3200/ready && curl -sf localhost:9090/-/ready"]
+              command: [sh, -c, "curl -sf localhost:3000/api/health && curl -sf localhost:3100/ready && curl -sf localhost:3200/ready && curl -sf localhost:9090/-/ready"]
             initialDelaySeconds: 90
             periodSeconds: 30
             timeoutSeconds: 10
@@ -142,7 +142,7 @@ spec:
             {{- end }}
           resources:
             requests: { cpu: 100m, memory: 512Mi }
-            limits: { memory: 2Gi }
+            limits: { memory: 3Gi }
       volumes:
         - name: data
           persistentVolumeClaim: { claimName: lgtm }
