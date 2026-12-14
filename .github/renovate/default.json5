@@ -48,11 +48,11 @@
       automerge: false,
     },
   ],
-  // Tools the workflows install by version.
+  // Tools the workflows and the pre-push hooks install by version.
   customManagers: [
     {
       customType: 'regex',
-      managerFilePatterns: ['/^\\.github/workflows/.+\\.ya?ml$/'],
+      managerFilePatterns: ['/^\\.github/workflows/.+\\.ya?ml$/', '/^\\.githooks/pre-push$/'],
       matchStrings: ['go (?:install|run) (?<depName>[a-z0-9.-]+\\.[a-z]+/[^/\\s@]+/[^/\\s@]+(?:/v\\d+)?)(?:/[^\\s@]*)?@(?<currentValue>v[0-9.]+)'],
       datasourceTemplate: 'go',
     },

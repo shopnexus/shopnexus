@@ -1,6 +1,6 @@
 # The three stacks of docker-compose.yml; README.md, Development, has the
 # details and the URLs.
-.PHONY: dev prod test down trace trace-rename i18n
+.PHONY: dev prod test down hooks trace trace-rename i18n
 
 # Everything with live reload, behind http://localhost:56481, detached.
 dev:
@@ -17,6 +17,12 @@ test:
 # Stops every stack and keeps its data; down -v by hand deletes it.
 down:
 	docker compose --profile dev --profile prod --profile test down
+
+# Turns on the pre-push hook (.githooks/pre-push) here and in every submodule:
+# gitleaks and CI's static checks on the pushed commit.
+hooks:
+	git config core.hooksPath .githooks
+	git submodule foreach --quiet 'git config core.hooksPath .githooks'
 
 # Checks that server code, tests, OpenAPI and the docs name only IDs from
 # docs/registry/requirements.yaml, then writes docs/registry/trace.json for

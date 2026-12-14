@@ -29,6 +29,8 @@ make dev
 
 The storefront is available at `http://shopnexus.localhost:56481`. `make test` runs the server tests, and `make down` stops the local stacks while keeping their data.
 
+`make hooks`, once per clone, turns on every repo's pre-push hook: gitleaks and the static half of CI's checks on what you push.
+
 ## Deployment
 
 GitHub Actions builds each component's container image. The Kubernetes cluster runs separate development and production stacks, managed by Argo CD. Compose provides local development and a production-image profile for checking the same components on one machine.

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Before a push: gitleaks on the commits it adds, then CI's static checks
+# (infra/check.sh, actionlint) on the pushed commit in a throwaway worktree,
+# so uncommitted and ignored files play no part. Tests stay in CI.
+# Turn on once per clone: git config core.hooksPath .githooks
+# Skip one push: git push --no-verify
+set -euo pipefail
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+root=$(git rev-parse --show-toplevel)
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+
+checks() {
+  if touched '^infra/|^docker-compose\.yml$|^(server|agent)$'; then
+    # check.sh reads server/ and agent/ at the commits the push points them
+    # to: worktrees of the main checkout's submodules, gone when this ends.
+    trap 'for m in server agent; do git -C "$main/$m" worktree remove --force "$PWD/$m" 2>/dev/null || true; done' EXIT
+    local m
+    for m in server agent; do git -C "$main/$m" worktree add -q --detach "$PWD/$m" "$(git rev-parse "HEAD:$m")"; done
+    infra/check.sh
+  fi
+  if touched '^\.github/workflows/'; then go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12; fi
+}
+
+wt=
+trap '[[ -z $wt ]] || git -C "$root" worktree remove --force "$wt"' EXIT
+touched() { grep -qE "$1" <<<"$changed"; }
+
+while read -r _ sha _ old; do
+  [[ $sha =~ ^0+$ ]] && continue # a deleted branch
+  # The commits this push adds: past the remote's tip, or none a remote has.
+  if [[ ! $old =~ ^0+$ ]] && git cat-file -e "$old^{commit}" 2>/dev/null; then
+    range=("$old..$sha")
+  else
+    range=("$sha" --not --remotes)
+  fi
+  changed=$(git log --format= --name-only "${range[@]}" | sort -u)
+  [[ -n $changed ]] || continue
+
+  go run github.com/zricethezav/gitleaks/v8@v8.30.1 git --no-banner --redact --log-level warn --log-opts="${range[*]}" "$root"
+  wt=$root/.worktrees/pre-push-$$
+  git worktree add -q --detach "$wt" "$sha"
+  (cd "$wt"; checks)
+  git worktree remove --force "$wt"
+  wt=
+done
