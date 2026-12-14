@@ -20,7 +20,21 @@
   "fiscalYearStartMonth": 0,
   "links": [],
   "annotations": {
-    "list": []
+    "list": [
+      {
+        "name": "New pods",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "enable": true,
+        "iconColor": "rgba(150, 150, 150, 0.7)",
+        "expr": "count by (instance) (go_goroutine_count{job=\"server\"}) unless count by (instance) (go_goroutine_count{job=\"server\"} offset 2m)",
+        "step": "1m",
+        "titleFormat": "New pod",
+        "textFormat": "{{instance}}"
+      }
+    ]
   },
   "templating": {
     "list": [
@@ -546,7 +560,38 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-ai-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794f2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-(?!ai-).*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#199e70"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -633,7 +678,38 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-ai-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794f2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-(?!ai-).*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#199e70"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -720,7 +796,38 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-ai-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794f2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-(?!ai-).*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#199e70"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -790,14 +897,45 @@
             "fixedColor": "#199e70"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-ai-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794f2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-(?!ai-).*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#199e70"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "type": "timeseries",
       "id": 33,
       "title": "Goroutines",
-      "description": "Goroutines per instance. A count that keeps rising under steady traffic means work is stuck or leaking.",
+      "description": "Goroutines per instance. A count that keeps rising under steady traffic means work is stuck or leaking. Green is server, blue is server-ai; a gray mark is a new pod (a deploy or a restart).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -860,7 +998,38 @@
             "fixedColor": "#199e70"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-ai-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794f2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-(?!ai-).*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#199e70"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -2749,7 +2918,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "refId": "A",
+          "refId": "A-do-not-chunk",
           "queryType": "range",
           "legendFormat": "{{severity_text}}",
           "expr": "sum by (severity_text) (count_over_time({service_name=\"server\"} [$__auto]))"
@@ -2881,7 +3050,7 @@
             "uid": "loki"
           },
           "expr": "{service_name=\"server\"} | severity_text=~\"WARN|ERROR\" | line_format \"{{ __line__ }}{{ with .exception_message }} · {{ . }}{{ end }}{{ with .err }} · {{ . }}{{ end }}\"",
-          "refId": "A",
+          "refId": "A-do-not-chunk",
           "queryType": "range"
         }
       ],

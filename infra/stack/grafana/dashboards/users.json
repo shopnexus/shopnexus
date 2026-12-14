@@ -61,7 +61,7 @@
             "uid": "loki"
           },
           "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" [5m])))",
-          "refId": "A",
+          "refId": "A-do-not-chunk",
           "queryType": "range"
         }
       ],
@@ -113,7 +113,7 @@
             "uid": "loki"
           },
           "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"a:.+\" [5m])))",
-          "refId": "A",
+          "refId": "A-do-not-chunk",
           "queryType": "range"
         }
       ],
@@ -386,7 +386,7 @@
             "uid": "loki"
           },
           "expr": "count by (client) (sum by (visitor, client) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" [5m])))",
-          "refId": "A",
+          "refId": "A-do-not-chunk",
           "queryType": "range",
           "legendFormat": "{{client}}"
         }
@@ -624,7 +624,7 @@
             "uid": "loki"
           },
           "expr": "count by (kind) (label_replace(label_replace(label_replace(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" [1h])), \"kind\", \"Signed in\", \"visitor\", \"a:.*\"), \"kind\", \"Guests\", \"visitor\", \"g:.*\"), \"kind\", \"Console\", \"visitor\", \"m:.*\"))",
-          "refId": "A",
+          "refId": "A-do-not-chunk",
           "queryType": "range",
           "legendFormat": "{{kind}}"
         }

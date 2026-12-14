@@ -962,7 +962,7 @@
             "uid": "loki"
           },
           "expr": "{service_name=\"server\"} |= \"client error\" | line_format \"{{ .app }} {{ .page }} · {{ .error }}\"",
-          "refId": "A",
+          "refId": "A-do-not-chunk",
           "queryType": "range"
         }
       ],
