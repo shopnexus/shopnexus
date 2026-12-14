@@ -15,10 +15,7 @@ prod:
 # without the contract, the running server's with the new expand files.
 test:
 	docker compose --profile test run --rm --build tests
-	@v=$$(sh server/migrations/pending-contract.sh); [ -z "$$v" ] || docker compose --profile test run --rm \
-		-e PGTEST_HOLD_CONTRACT=$$v tests go test -race ./internal/... ./e2e/...
-	@d=$$(sh server/migrations/released-tree.sh); [ -z "$$d" ] || docker compose --profile test run --rm \
-		-e GOFLAGS=-buildvcs=false -w /src/$$d tests go test -race ./internal/... ./e2e/...
+	sh server/migrations/rollout-test.sh
 
 # Stops every stack and keeps its data; down -v by hand deletes it.
 down:
