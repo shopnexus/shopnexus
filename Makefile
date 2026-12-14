@@ -10,9 +10,12 @@ dev:
 prod:
 	docker compose --profile prod up -d --build
 
-# The server's Go tests, on tmpfs.
+# The server's Go tests, on tmpfs. While a contract waits, the code runs
+# again on the schema without it, as it does while the build before drains.
 test:
 	docker compose --profile test run --rm --build tests
+	@v=$$(sh server/migrations/pending-contract.sh); [ -z "$$v" ] || docker compose --profile test run --rm \
+		-e PGTEST_HOLD_CONTRACT=$$v tests go test -race ./internal/... ./e2e/...
 
 # Stops every stack and keeps its data; down -v by hand deletes it.
 down:
