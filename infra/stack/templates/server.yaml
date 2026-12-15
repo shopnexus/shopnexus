@@ -56,9 +56,11 @@ spec:
             httpGet: { path: /healthz, port: http }
             initialDelaySeconds: 10
             periodSeconds: 20
+          # The process sets GOMEMLIMIT to 90% of the limit; 512Mi ran out
+          # near 5000 users with sockets open.
           resources:
-            requests: { cpu: 100m, memory: 128Mi }
-            limits: { memory: 512Mi }
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi }
 ---
 # API traffic reaches the current version only. Wave 3 waits for the
 # RestateDeployment to be Healthy (cluster/argocd.yaml), so the selector moves
