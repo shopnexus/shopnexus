@@ -1113,6 +1113,252 @@
     },
     {
       "type": "row",
+      "id": 35,
+      "title": "Rollout",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 21
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "id": 36,
+      "title": "Contracts waiting",
+      "description": "Pending: contract files the newest build has that have not run. Held by: live server processes whose build lacks the next one, usually an old version still draining in Restate. Both at 0 means the schema is fully contracted; pending above 0 with no holder means the contract fails (see the log panel).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 22
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "max(contracts_pending{job=\"server\"})",
+          "legendFormat": "Pending"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max(contracts_holding{job=\"server\"})",
+          "legendFormat": "Held by"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "axisBorderShow": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "lineInterpolation": "stepAfter"
+          },
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#199e70"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Held by"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#898781"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 37,
+      "title": "Restate attempts / s by pod",
+      "description": "Restate handler attempts per server pod. After a deploy the old version's pods only finish their own invocations: their line falls to 0 once drained, and the pod goes about 5 minutes later. A pod at 0 that stays may hold suspended invocations (a sleep or an awakeable). Gray marks are new pods.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 22
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (instance) (rate(restate_invocation_duration_seconds_count{job=\"server\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "axisBorderShow": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name",
+            "fixedColor": "#199e70"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-ai-.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794f2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^server-(?!ai-).*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#199e70"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "logs",
+      "id": 38,
+      "title": "Contract log",
+      "description": "The contract gate's lines: applied files, the processes a held contract waits for (at most once an hour per process), and failures.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 22
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{service_name=\"server\"} |= \"contracts:\" | line_format \"{{ __line__ }}{{ with .file }} · {{ . }}{{ end }}{{ with .err }} · {{ . }}{{ end }}\"",
+          "refId": "A-do-not-chunk",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "prettifyLogMessage": false
+      }
+    },
+    {
+      "type": "row",
       "id": 7,
       "title": "API",
       "collapsed": false,
@@ -1120,7 +1366,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 21
+        "y": 31
       },
       "panels": []
     },
@@ -1137,7 +1383,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 22
+        "y": 32
       },
       "targets": [
         {
@@ -1268,7 +1514,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 22
+        "y": 32
       },
       "targets": [
         {
@@ -1402,7 +1648,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 30
+        "y": 40
       },
       "targets": [
         {
@@ -1682,7 +1928,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 40
+        "y": 50
       },
       "panels": []
     },
@@ -1699,7 +1945,7 @@
         "h": 9,
         "w": 10,
         "x": 0,
-        "y": 41
+        "y": 51
       },
       "targets": [
         {
@@ -1926,7 +2172,7 @@
         "h": 9,
         "w": 14,
         "x": 10,
-        "y": 41
+        "y": 51
       },
       "targets": [
         {
@@ -1992,7 +2238,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 50
+        "y": 60
       },
       "panels": []
     },
@@ -2009,7 +2255,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 51
+        "y": 61
       },
       "targets": [
         {
@@ -2182,7 +2428,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 51
+        "y": 61
       },
       "targets": [
         {
@@ -2248,7 +2494,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 60
+        "y": 70
       },
       "panels": []
     },
@@ -2265,7 +2511,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 61
+        "y": 71
       },
       "targets": [
         {
@@ -2413,7 +2659,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 61
+        "y": 71
       },
       "targets": [
         {
@@ -2478,7 +2724,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 61
+        "y": 71
       },
       "targets": [
         {
@@ -2644,7 +2890,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 69
+        "y": 79
       },
       "panels": []
     },
@@ -2661,7 +2907,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 70
+        "y": 80
       },
       "targets": [
         {
@@ -2730,7 +2976,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 70
+        "y": 80
       },
       "targets": [
         {
@@ -2839,7 +3085,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 70
+        "y": 80
       },
       "targets": [
         {
@@ -2893,7 +3139,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 78
+        "y": 88
       },
       "panels": []
     },
@@ -2910,7 +3156,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 79
+        "y": 89
       },
       "targets": [
         {
@@ -3041,7 +3287,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 85
+        "y": 95
       },
       "targets": [
         {

@@ -103,6 +103,38 @@ groups:
             type: lt
             params:
             - 1
+  - uid: sn-contract-held
+    title: Contract chờ lâu
+    condition: B
+    for: 12h
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $values.A.Value }} contract chưa chạy suốt 12 giờ: một version cũ còn draining giữ nó, hoặc contract lỗi. Xem row Rollout trên dashboard Server.'
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: max(contracts_pending{job="server",instance!=""})
+        instant: true
+        range: false
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
   - uid: sn-external-failing
     title: Gọi dịch vụ ngoài lỗi
     condition: B
