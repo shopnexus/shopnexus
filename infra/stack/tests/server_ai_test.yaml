@@ -37,15 +37,15 @@ tests:
         documentIndex: 1
       - equal: { path: spec.template.spec.securityContext.fsGroup, value: 65532 }
         documentIndex: 1
-  - it: fetches no SigLIP 2 on dev, where photo vectors are off, and fits dev's memory
+  - it: fetches SigLIP 2 on dev too, with room for it
     template: server-ai.yaml
     documentIndex: 1
     values: [../values-dev.yaml, values-test.yaml]
     asserts:
       - contains:
           path: spec.template.spec.initContainers[0].env
-          content: { name: FETCH_EMBED, value: "0" }
-      - equal: { path: 'spec.template.spec.containers[0].resources.limits.memory', value: 3Gi }
+          content: { name: FETCH_EMBED, value: "1" }
+      - equal: { path: 'spec.template.spec.containers[0].resources.limits.memory', value: 8Gi }
   # The API pods load no models and call module ai through Restate.
   - it: runs the API pods as SERVER_ROLE=api
     template: server.yaml

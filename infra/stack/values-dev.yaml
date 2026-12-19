@@ -9,10 +9,6 @@ indexCatalog: false
 aliasDomains: [dev.shopnexus.id.vn]
 appEnv: dev
 server:
-  # server-ai on dev loads no SigLIP 2: the machine has no room for its
-  # 4.5 GB (2026-11-17), so no photo vectors.
-  embed:
-    image: false
   # The fakes; GHN live would be mode live and apiUrl
   # https://dev-online-gateway.ghn.vn/shiip/public-api, with GHN's staging
   # partner token and webhook secret sealed in server-secrets.
@@ -23,7 +19,8 @@ server:
   logLevel: debug
   pnvTestNumbers: "true"
   emailSender: log
-serverAi: { memoryRequest: 2Gi, memoryLimit: 3Gi }
+# SigLIP 2 needs prod's room.
+serverAi: { memoryRequest: 6Gi, memoryLimit: 8Gi }
 # The agent runtime and package-proxy (templates/agent.yaml); the
 # runtime holds no key.
 agent: { enabled: true }
