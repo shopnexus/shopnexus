@@ -1,6 +1,8 @@
-# The three stacks of docker-compose.yml; README.md, Development, has the
-# details and the URLs.
+# The two stacks of docker-compose.yml and the server's test stack;
+# README.md, Development, has the details and the URLs.
 .PHONY: dev prod test down hooks trace trace-rename i18n
+
+SERVER_TESTS := docker compose -f server/docker-compose.test.yml
 
 # Everything with live reload, behind http://localhost:56481, detached.
 dev:
@@ -10,16 +12,20 @@ dev:
 prod:
 	docker compose --profile prod up -d --build
 
-# The server's Go tests, on tmpfs. While migrations wait to be released,
-# both builds a rollout overlaps run on the schema between: the new code
-# without the contract, the running server's with the new expand files.
+# The server's Go tests in a container, on the stack server/make test uses.
+# While migrations wait to be released, both builds a rollout overlaps run
+# on the schema between: the new code without the contract, the running
+# server's with the new expand files.
 test:
-	docker compose --profile test run --rm --build tests
-	sh server/migrations/rollout-test.sh
+	$(MAKE) -C server test-stack
+	$(SERVER_TESTS) run --rm --build tests
+	TEST_IN_DOCKER=1 sh server/migrations/rollout-test.sh
 
-# Stops every stack and keeps its data; down -v by hand deletes it.
+# Stops every stack and keeps its data; down -v by hand deletes it. The test
+# stack's data is in tmpfs and goes.
 down:
-	docker compose --profile dev --profile prod --profile test down
+	docker compose --profile dev --profile prod down
+	$(SERVER_TESTS) down
 
 # Turns on the pre-push hook (.githooks/pre-push) here and in every submodule:
 # gitleaks and CI's static checks on the pushed commit.

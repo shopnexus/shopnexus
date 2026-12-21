@@ -1,11 +1,11 @@
-# The whole system on one machine, in three stacks. Each profile is a stack of
+# The whole system on one machine, in two stacks. Each profile is a stack of
 # its own, with its own network, Postgres, Restate, Garage and volumes, so the
 # stacks never share data and can run at the same time. Production is the k3d
-# cluster in ./infra; this file is for running things locally.
+# cluster in ./infra; this file is for running things locally. The server's
+# tests run on its own test stack, server/docker-compose.test.yml.
 #
 #   docker compose --profile dev up -d --build         # everything, with live reload
 #   docker compose --profile prod up -d --build        # the images the cluster runs
-#   docker compose --profile test run --rm --build tests   # the server's Go tests
 #
 # dev and prod each sit behind one Caddy that routes by host, the way the
 # cluster's ingress does, on the domain shopnexus.localhost: browsers resolve
@@ -57,12 +57,6 @@
 # dev mounts the source into its containers and reloads on save (air for
 # the server, the dev servers for the web apps).
 # After a lock file changes, restart the service to install the packages.
-#
-# test runs the server's Go tests against Postgres, Restate and Garage on
-# tmpfs. run starts them and exits with the tests' status; they keep running
-# for the next run, and `docker compose --profile test down` empties them.
-# The tests container shares Restate's network namespace, so Restate reaches
-# the endpoints the tests serve on 127.0.0.1.
 #
 # Every model call of the server and the agent goes to the stack's
 # Bifrost, as in the cluster: the same config (infra/stack/bifrost/) and
@@ -425,10 +419,6 @@ x-dev: &dev
 x-prod: &prod
   profiles: [prod]
   networks: [prod]
-
-x-test: &test
-  profiles: [test]
-  networks: [test]
 
 services:
   # ── dev ──
@@ -820,85 +810,9 @@ services:
     healthcheck: *health-wget
     restart: unless-stopped
 
-  # ── test ──
-
-  # go test runs a package per CPU, each test on a cloned database of about
-  # 13 MB, and holds connections longer while ParadeDB writes its index.
-  # Port 56433 and database server_test are what the tests' guard
-  # (internal/platform/postgres/pgtest) accepts, so they never drop other data.
-  postgres-test:
-    <<: [*test, *postgres]
-    environment:
-      POSTGRES_USER: shopnexus
-      POSTGRES_PASSWORD: shopnexus
-      POSTGRES_DB: server_test
-    command: postgres -p 56433 -c max_connections=400
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 56433 -U shopnexus -d server_test"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
-    tmpfs: [/var/lib/postgresql:size=4g]
-    mem_limit: 4608m
-
-  garage-test:
-    <<: [*test, *garage]
-    tmpfs: ["/var/lib/garage:size=512m"]
-    mem_limit: 256m
-
-  keys-test:
-    <<: [*test, *keys]
-    volumes: [keys-test:/home/nonroot]
-
-  restate-test:
-    <<: [*test, *restate]
-    environment:
-      <<: *restate-env
-      # RocksDB sizes itself for a server; the tmpfs counts toward mem_limit.
-      RESTATE_ROCKSDB_TOTAL_MEMORY_SIZE: 256MB
-    tmpfs: [/restate-data:size=1g]
-    mem_limit: 2048m
-    volumes: [keys-test:/keys:ro]
-    depends_on:
-      keys-test: { condition: service_completed_successfully }
-
-  # The source is mounted read-only. Restate's network namespace makes
-  # 127.0.0.1 here Restate's own, and the variables below override the host
-  # ports in server/.env.test.
-  tests:
-    profiles: [test]
-    image: shopnexus-server-test:local
-    build:
-      context: ./server
-      dockerfile_inline: |
-        FROM golang:1.27.5
-        # ai/speech and ai/frames tests shell out to ffmpeg.
-        RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
-        WORKDIR /src
-        COPY go.mod go.sum ./
-        RUN go mod download
-    network_mode: service:restate-test
-    command: ["go", "test", "-race", "./..."]
-    environment:
-      TEST_DATABASE_URL: postgres://shopnexus:shopnexus@postgres-test:56433/server_test?sslmode=disable
-      TEST_RESTATE_INGRESS_URL: http://127.0.0.1:8080
-      TEST_RESTATE_ADMIN_URL: http://127.0.0.1:9070
-      TEST_RESTATE_IDENTITY_FILE: /keys/identity.pem
-      TEST_OBJECT_STORE_ENDPOINT: http://garage-test:3900
-      TEST_OBJECT_STORE_PUBLIC_ENDPOINT: http://garage-test:3900
-      TEST_OBJECT_STORE_ADMIN_ENDPOINT: http://garage-test:3903
-      TEST_OBJECT_STORE_ADMIN_TOKEN: local-garage-admin
-      TEST_MEDIA_PUBLIC_URL: http://garage-test:3902
-    volumes: [./server:/src:ro, keys-test:/keys:ro, go-build-test:/root/.cache/go-build]
-    depends_on:
-      postgres-test: { condition: service_healthy }
-      garage-test: { condition: service_healthy }
-      restate-test: { condition: service_healthy }
-
 networks:
   dev:
   prod:
-  test:
 
 configs:
   package-proxy:
@@ -1046,5 +960,3 @@ volumes:
   agent-workspaces-prod:
   package-proxy-prod:
   searxng-prod:
-  keys-test:
-  go-build-test:

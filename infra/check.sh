@@ -97,6 +97,12 @@ eq "$(yq '.configs.rbac["policy.default"]' <<<"$argo")" role:admin "Argo CD's an
 for s in postgres restate garage bifrost imgproxy; do
   eq "$(yq ".x-$s.image" ../docker-compose.yml)" "$(yq ".images.$s.repository + \":\" + .images.$s.tag" stack/values.yaml)" "compose $s image"
 done
+# The server repo's own stacks, development and test, run the same images.
+for f in docker-compose.yml docker-compose.test.yml; do
+  for s in postgres restate garage; do
+    eq "$(yq ".services.$s.image" "../server/$f")" "$(yq ".images.$s.repository + \":\" + .images.$s.tag" stack/values.yaml)" "server/$f $s image"
+  done
+done
 eq "$(yq '.x-garage-webui.image' ../docker-compose.yml)" "$(yq '.images.garageWebui.repository + ":" + .images.garageWebui.tag' stack/values.yaml)" "compose garage-webui image"
 # The media host's nginx names the media bucket the server writes to.
 bucket=$(sed -n 's/^OBJECT_STORE_BUCKET=//p' stack/env/server.env)
