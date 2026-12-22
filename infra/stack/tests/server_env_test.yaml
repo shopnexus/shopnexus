@@ -240,9 +240,18 @@ tests:
     asserts:
       - equal: { path: data.PAYMENT_SEPAY, value: "off" }
       - equal: { path: data.SEPAY_SECRET_KEY, value: "" }
-  - it: runs the dev stack on the fake SePay
+  - it: runs the dev stack on SePay's sandbox
     documentIndex: 0
     values: [../values-dev.yaml, values-test.yaml]
+    asserts:
+      - equal: { path: data.PAYMENT_SEPAY, value: live }
+      - equal: { path: data.SEPAY_PAY_URL, value: https://pay-sandbox.sepay.vn }
+      - notExists: { path: data.SEPAY_IPN_SECRET }
+  - it: runs the fake SePay with no merchant
+    documentIndex: 0
+    values: [../values-dev.yaml, values-test.yaml]
+    set:
+      server.payment: { mode: fake, merchantId: "", payUrl: "", apiUrl: "" }
     asserts:
       - equal: { path: data.PAYMENT_SEPAY, value: fake }
       - equal: { path: data.SEPAY_MERCHANT_ID, value: "" }
