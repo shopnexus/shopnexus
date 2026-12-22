@@ -1,6 +1,6 @@
 # The two stacks of docker-compose.yml and the server's test stack;
 # README.md, Development, has the details and the URLs.
-.PHONY: dev prod test down hooks trace trace-rename i18n
+.PHONY: dev prod test down hooks trace trace-rename schema i18n
 
 SERVER_TESTS := docker compose -f server/docker-compose.test.yml
 
@@ -46,6 +46,11 @@ trace:
 # make trace-rename FROM_WAS=1 replaces every old ID by its current one.
 trace-rename:
 	$(if $(FROM_WAS),$(TRACE) rename --from-was,$(TRACE) rename $(FROM) $(TO))
+
+# Migrates a throwaway Postgres (needs docker and go) and writes the
+# docs site's Database schema page data, docs/web/src/data/schema.json.
+schema:
+	bun docs/scripts/schema/main.ts --server server --docs docs
 
 # Checks the products' words: the format cases each repo tests against match
 # docs/i18n/format-cases.json, and the UI text follows docs/i18n/glossary.yaml.
