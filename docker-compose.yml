@@ -287,13 +287,13 @@ x-server-env: &server-env
   GHN_API_URL: ""
   GHN_PARTNER_TOKEN: ""
   GHN_WEBHOOK_SECRET: ""
-  # Boosts are paid on the fake VNPay page, as on the dev cluster.
-  PAYMENT_VNPAY: fake
-  VNPAY_TMN_CODE: ""
-  VNPAY_HASH_SECRET: ""
-  VNPAY_PAY_URL: ""
-  VNPAY_API_URL: ""
-  VNPAY_SERVER_IP: ""
+  # Boosts are paid on the fake SePay page, as on the dev cluster.
+  PAYMENT_SEPAY: fake
+  SEPAY_MERCHANT_ID: ""
+  SEPAY_SECRET_KEY: ""
+  SEPAY_IPN_SECRET: ""
+  SEPAY_PAY_URL: ""
+  SEPAY_API_URL: ""
   # Each chat message goes to the scam classifier, as on the cluster.
   TRUST_SCAM_CHECKS: "on"
   PNV_TEST_NUMBERS: "true"

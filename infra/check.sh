@@ -124,7 +124,7 @@ eq "$(git -C .. ls-tree HEAD agent | awk '{print $3}')" "$(git -C ../agent rev-p
 for c in ghtk ghn; do
   eq "$(yq ".x-server-env.CARRIER_${c^^}" ../docker-compose.yml)" "$(yq ".server.carriers.$c.mode" stack/values-dev.yaml)" "compose CARRIER_${c^^}"
 done
-eq "$(yq '.x-server-env.PAYMENT_VNPAY' ../docker-compose.yml)" "$(yq '.server.payment.mode' stack/values-dev.yaml)" "compose PAYMENT_VNPAY"
+eq "$(yq '.x-server-env.PAYMENT_SEPAY' ../docker-compose.yml)" "$(yq '.server.payment.mode' stack/values-dev.yaml)" "compose PAYMENT_SEPAY"
 # The settings every stack shares are in stack/env/*.env, which compose
 # (env_file) and the chart both read; a key
 # there is written nowhere else.
