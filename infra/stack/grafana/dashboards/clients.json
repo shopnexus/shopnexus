@@ -62,7 +62,7 @@
       "type": "stat",
       "id": 1,
       "title": "LCP p75",
-      "description": "Largest contentful paint of website page views; Google counts under 2.5 s as good.",
+      "description": "Largest contentful paint of website page views; Google counts under 2.5 s as good, over the time range.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -79,9 +79,11 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"LCP\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"LCP\"}[$__range])))",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "options": {
@@ -93,7 +95,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
         "wideLayout": true,
@@ -131,7 +133,7 @@
       "type": "stat",
       "id": 2,
       "title": "INP p75",
-      "description": "Interaction to next paint; good is under 200 ms.",
+      "description": "Interaction to next paint; good is under 200 ms, over the time range.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -148,9 +150,11 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"INP\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"INP\"}[$__range])))",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "options": {
@@ -162,7 +166,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
         "wideLayout": true,
@@ -200,7 +204,7 @@
       "type": "stat",
       "id": 3,
       "title": "CLS p75",
-      "description": "Cumulative layout shift; good is under 0.1.",
+      "description": "Cumulative layout shift; good is under 0.1, over the time range.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -217,9 +221,11 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_cls_bucket{app=~\"$app\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_cls_bucket{app=~\"$app\"}[$__range])))",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "options": {
@@ -231,7 +237,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
         "wideLayout": true,
@@ -336,7 +342,7 @@
       "type": "stat",
       "id": 5,
       "title": "App request p95",
-      "description": "API calls as the app timed them, network included.",
+      "description": "API calls as the app timed them, network included, over the time range.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -353,9 +359,11 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(client_request_duration_seconds_bucket{app=~\"$app\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(client_request_duration_seconds_bucket{app=~\"$app\"}[$__range])))",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "options": {
@@ -367,7 +375,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
         "wideLayout": true,

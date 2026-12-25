@@ -419,7 +419,7 @@
       "type": "bargauge",
       "id": 8,
       "title": "From search to sale",
-      "description": "Searches, results opened on the website and app, listing views, chat messages, deal steps and sales in the time range.",
+      "description": "Searches, results opened on the website and app, listing views, chat messages, deal steps and sales in the time range. Known bots are left out; crawlers posing as browsers still count as searches.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -436,7 +436,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"server\",http_route=\"/v1/search\"}[$__range])) or vector(0)",
+          "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"server\",client!=\"bot\",http_route=\"/v1/search\"}[$__range])) or vector(0)",
           "refId": "A",
           "legendFormat": "Searches",
           "instant": true,
@@ -458,7 +458,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"server\",http_route=\"/v1/screens/listing/{id}\"}[$__range])) or vector(0)",
+          "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"server\",client!=\"bot\",http_route=\"/v1/screens/listing/{id}\"}[$__range])) or vector(0)",
           "refId": "C",
           "legendFormat": "Listings viewed",
           "instant": true,
@@ -657,7 +657,7 @@
       "type": "timeseries",
       "id": 11,
       "title": "Searches",
-      "description": "Per hour.",
+      "description": "Per hour, known bots left out.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -674,7 +674,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"server\",http_route=\"/v1/search\"}[1h]))",
+          "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"server\",client!=\"bot\",http_route=\"/v1/search\"}[1h]))",
           "refId": "A",
           "legendFormat": "searches"
         }
@@ -940,6 +940,233 @@
     },
     {
       "type": "row",
+      "id": 24,
+      "title": "Payments and boosts",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "panels": []
+    },
+    {
+      "type": "bargauge",
+      "id": 25,
+      "title": "Payments and boosts in range",
+      "description": "Payments for a boost or a seller plan, and the boosts they started, in the time range. A boost spent from a plan has no payment and shows only when it ends.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(events_dispatched_total{job=\"server\",kind=\"payment.succeeded\"}[$__range])) or vector(0)",
+          "refId": "A",
+          "legendFormat": "Paid",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(events_dispatched_total{job=\"server\",kind=\"payment.failed\"}[$__range])) or vector(0)",
+          "refId": "B",
+          "legendFormat": "Failed",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(events_dispatched_total{job=\"server\",kind=\"payment.expired\"}[$__range])) or vector(0)",
+          "refId": "C",
+          "legendFormat": "Expired unpaid",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(events_dispatched_total{job=\"server\",kind=\"boost.started\"}[$__range])) or vector(0)",
+          "refId": "D",
+          "legendFormat": "Boosts paid for",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(events_dispatched_total{job=\"server\",kind=\"boost.ended\"}[$__range])) or vector(0)",
+          "refId": "E",
+          "legendFormat": "Boosts ended",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 22,
+        "maxVizHeight": 22,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "–",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3987e5"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 26,
+      "title": "Payments",
+      "description": "Per hour.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(events_dispatched_total{job=\"server\",kind=\"payment.succeeded\"}[1h]))",
+          "refId": "A",
+          "legendFormat": "paid"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(events_dispatched_total{job=\"server\",kind=~\"payment.failed|payment.expired\"}[1h]))",
+          "refId": "B",
+          "legendFormat": "not paid"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "axisBorderShow": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#199e70"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "paid"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#199e70"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "not paid"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8a8a8a"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "interval": "1h"
+    },
+    {
+      "type": "row",
       "id": 14,
       "title": "Now",
       "collapsed": false,
@@ -947,7 +1174,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 23
+        "y": 32
       },
       "panels": []
     },
@@ -964,7 +1191,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 24
+        "y": 33
       },
       "targets": [
         {
@@ -1022,7 +1249,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 24
+        "y": 33
       },
       "targets": [
         {
@@ -1071,7 +1298,7 @@
       "type": "bargauge",
       "id": 17,
       "title": "Deals by status",
-      "description": "",
+      "description": "Agreed: the price is accepted and the order is open. Sold: the order is completed.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1080,7 +1307,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 24
+        "y": 33
       },
       "targets": [
         {
@@ -1138,7 +1365,7 @@
         "h": 4,
         "w": 4,
         "x": 0,
-        "y": 32
+        "y": 41
       },
       "targets": [
         {
@@ -1200,7 +1427,7 @@
         "h": 4,
         "w": 4,
         "x": 4,
-        "y": 32
+        "y": 41
       },
       "targets": [
         {
@@ -1262,7 +1489,7 @@
         "h": 4,
         "w": 4,
         "x": 8,
-        "y": 32
+        "y": 41
       },
       "targets": [
         {
@@ -1324,7 +1551,7 @@
         "h": 4,
         "w": 4,
         "x": 12,
-        "y": 32
+        "y": 41
       },
       "targets": [
         {
@@ -1386,7 +1613,7 @@
         "h": 4,
         "w": 4,
         "x": 16,
-        "y": 32
+        "y": 41
       },
       "targets": [
         {
@@ -1448,7 +1675,7 @@
         "h": 4,
         "w": 4,
         "x": 20,
-        "y": 32
+        "y": 41
       },
       "targets": [
         {

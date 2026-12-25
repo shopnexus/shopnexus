@@ -1460,7 +1460,7 @@
             "type": "prometheus",
             "uid": "cluster"
           },
-          "expr": "(sum by (team_name) (increase({__name__=~\"bifrost_(input|output)_tokens_total\",namespace=\"__NAMESPACE__\"}[$__range]))) > 0 or ((sum by (team_name) (increase(bifrost_cost_total{namespace=\"__NAMESPACE__\"}[$__range])) > 0) * 0)",
+          "expr": "(sum by (team_name) (increase(bifrost_input_tokens_total{namespace=\"__NAMESPACE__\"}[$__range])) + sum by (team_name) (increase(bifrost_output_tokens_total{namespace=\"__NAMESPACE__\"}[$__range]))) > 0 or ((sum by (team_name) (increase(bifrost_cost_total{namespace=\"__NAMESPACE__\"}[$__range])) > 0) * 0)",
           "refId": "B",
           "legendFormat": "__auto",
           "instant": true,
@@ -1592,7 +1592,7 @@
             "type": "prometheus",
             "uid": "cluster"
           },
-          "expr": "sum by (team_name) (increase({__name__=~\"bifrost_(input|output)_tokens_total\",namespace=\"__NAMESPACE__\"}[1h]))",
+          "expr": "sum by (team_name) (increase(bifrost_input_tokens_total{namespace=\"__NAMESPACE__\"}[1h])) + sum by (team_name) (increase(bifrost_output_tokens_total{namespace=\"__NAMESPACE__\"}[1h]))",
           "refId": "A",
           "legendFormat": "{{team_name}}"
         }

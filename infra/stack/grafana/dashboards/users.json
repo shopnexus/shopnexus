@@ -43,7 +43,7 @@
       "type": "stat",
       "id": 2,
       "title": "Online now",
-      "description": "Visitors with a request in the last 5 minutes: signed-in accounts, console members and guests (one guest per address a day). Bots are left out.",
+      "description": "Visitors with a request in the last 5 minutes: signed-in accounts, console members and guests (one guest per address a day). Bots are left out, and so are guests who only search: crawlers posing as browsers do that.",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -60,7 +60,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" [5m])))",
+          "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [5m])))",
           "refId": "A-do-not-chunk",
           "queryType": "range"
         }
@@ -199,7 +199,7 @@
       "type": "stat",
       "id": 5,
       "title": "Visitors in range",
-      "description": "Different visitors over the dashboard's time range.",
+      "description": "Different visitors over the dashboard's time range, without guests who only search.",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -216,7 +216,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" [$__range])))",
+          "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [$__range])))",
           "refId": "A",
           "queryType": "instant"
         }
@@ -320,7 +320,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count(sum by (country) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" | country != \"\" [$__range])))",
+          "expr": "count(sum by (country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") | country != \"\" [$__range])))",
           "refId": "A",
           "queryType": "instant"
         }
@@ -385,7 +385,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count by (client) (sum by (visitor, client) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" [5m])))",
+          "expr": "count by (client) (sum by (visitor, client) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [5m])))",
           "refId": "A-do-not-chunk",
           "queryType": "range",
           "legendFormat": "{{client}}"
@@ -623,7 +623,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count by (kind) (label_replace(label_replace(label_replace(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" [1h])), \"kind\", \"Signed in\", \"visitor\", \"a:.*\"), \"kind\", \"Guests\", \"visitor\", \"g:.*\"), \"kind\", \"Console\", \"visitor\", \"m:.*\"))",
+          "expr": "count by (kind) (label_replace(label_replace(label_replace(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [1h])), \"kind\", \"Signed in\", \"visitor\", \"a:.*\"), \"kind\", \"Guests\", \"visitor\", \"g:.*\"), \"kind\", \"Console\", \"visitor\", \"m:.*\"))",
           "refId": "A-do-not-chunk",
           "queryType": "range",
           "legendFormat": "{{kind}}"
@@ -799,7 +799,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sort_desc(count by (country) (sum by (visitor, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" | country != \"\" [$__range]))))",
+          "expr": "sort_desc(count by (country) (sum by (visitor, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") | country != \"\" [$__range]))))",
           "refId": "A",
           "queryType": "instant",
           "format": "table"
@@ -910,7 +910,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(15, sort_desc(count by (country) (sum by (visitor, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" | country != \"\" [$__range])))))",
+          "expr": "topk(15, sort_desc(count by (country) (sum by (visitor, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") | country != \"\" [$__range])))))",
           "refId": "A",
           "queryType": "instant",
           "legendFormat": "{{country}}"
@@ -968,7 +968,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sort_desc(count by (client) (sum by (visitor, client) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" [$__range]))))",
+          "expr": "sort_desc(count by (client) (sum by (visitor, client) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [$__range]))))",
           "refId": "A",
           "queryType": "instant",
           "legendFormat": "{{client}}"
@@ -1100,7 +1100,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(100, sum by (visitor, client, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" [5m])))",
+          "expr": "topk(100, sum by (visitor, client, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [5m])))",
           "refId": "A",
           "queryType": "instant",
           "format": "table"
@@ -1197,7 +1197,7 @@
       "type": "stat",
       "id": 20,
       "title": "Bots in range",
-      "description": "Different bots over the time range: crawlers, link previews, headless browsers, scanners and scripts, one per address a day. A bot posing as a browser counts as a guest.",
+      "description": "Different bots over the time range: crawlers, link previews, headless browsers, scanners and scripts, one per address a day. A bot posing as a browser counts as a guest, unless all it does is search; its requests still count.",
       "datasource": {
         "type": "loki",
         "uid": "loki"
