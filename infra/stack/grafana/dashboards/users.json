@@ -10,9 +10,9 @@
   "graphTooltip": 1,
   "schemaVersion": 41,
   "version": 1,
-  "refresh": "30s",
+  "refresh": "5m",
   "time": {
-    "from": "now-24h",
+    "from": "now-6h",
     "to": "now"
   },
   "timepicker": {},
@@ -61,8 +61,8 @@
             "uid": "loki"
           },
           "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [5m])))",
-          "refId": "A-do-not-chunk",
-          "queryType": "range"
+          "refId": "A",
+          "queryType": "instant"
         }
       ],
       "options": {
@@ -74,7 +74,7 @@
           "values": false
         },
         "colorMode": "none",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
         "justifyMode": "auto"
       },
@@ -113,8 +113,8 @@
             "uid": "loki"
           },
           "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"a:.+\" [5m])))",
-          "refId": "A-do-not-chunk",
-          "queryType": "range"
+          "refId": "A",
+          "queryType": "instant"
         }
       ],
       "options": {
@@ -126,7 +126,7 @@
           "values": false
         },
         "colorMode": "none",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
         "justifyMode": "auto"
       },
@@ -216,17 +216,18 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [$__range])))",
+          "expr": "sum by (visitor, client, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [$__range]))",
           "refId": "A",
-          "queryType": "instant"
+          "queryType": "instant",
+          "format": "table"
         }
       ],
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "distinctCount"
           ],
-          "fields": "",
+          "fields": "/^visitor$/",
           "values": false
         },
         "colorMode": "none",
@@ -253,8 +254,8 @@
       "title": "Signed in, in range",
       "description": "Different signed-in accounts over the time range.",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "datasource",
+        "uid": "-- Dashboard --"
       },
       "gridPos": {
         "h": 4,
@@ -265,20 +266,19 @@
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
+            "type": "datasource",
+            "uid": "-- Dashboard --"
           },
-          "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"a:.+\" [$__range])))",
-          "refId": "A",
-          "queryType": "instant"
+          "panelId": 5,
+          "refId": "A"
         }
       ],
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "distinctCount"
           ],
-          "fields": "",
+          "fields": "/^visitor$/",
           "values": false
         },
         "colorMode": "none",
@@ -297,7 +297,27 @@
           }
         },
         "overrides": []
-      }
+      },
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "visitor",
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": "^a:.*"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "stat",
@@ -305,8 +325,8 @@
       "title": "Countries in range",
       "description": "Countries the visitors came from over the time range.",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "datasource",
+        "uid": "-- Dashboard --"
       },
       "gridPos": {
         "h": 4,
@@ -317,20 +337,19 @@
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
+            "type": "datasource",
+            "uid": "-- Dashboard --"
           },
-          "expr": "count(sum by (country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") | country != \"\" [$__range])))",
-          "refId": "A",
-          "queryType": "instant"
+          "panelId": 5,
+          "refId": "A"
         }
       ],
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "distinctCount"
           ],
-          "fields": "",
+          "fields": "/^country$/",
           "values": false
         },
         "colorMode": "none",
@@ -349,7 +368,27 @@
           }
         },
         "overrides": []
-      }
+      },
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "country",
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": ".+"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "row",
@@ -711,10 +750,10 @@
       "type": "bargauge",
       "id": 12,
       "title": "Most used routes",
-      "description": "The API routes visitors called most over the time range.",
+      "description": "The API routes called most over the time range, health probes and bots left out.",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -725,13 +764,14 @@
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
+            "type": "prometheus",
+            "uid": "prometheus"
           },
-          "expr": "sort_desc(topk(10, sum by (route) (count_over_time({service_name=\"server\"} | visitor =~ \"[agm]:.+\" | route != \"\" [$__range]))))",
+          "expr": "sort_desc(topk(10, sum by (http_route) (increase(http_server_request_duration_seconds_count{job=\"server\",client!=\"bot\",http_route!~\"/healthz|/readyz|\"}[$__range]))))",
           "refId": "A",
-          "queryType": "instant",
-          "legendFormat": "{{route}}"
+          "legendFormat": "{{http_route}}",
+          "instant": true,
+          "range": false
         }
       ],
       "options": {
@@ -748,8 +788,8 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^Value/",
-          "values": true
+          "fields": "",
+          "values": false
         }
       },
       "fieldConfig": {
@@ -784,8 +824,8 @@
       "title": "Visitors by country",
       "description": "Different visitors from each country over the time range, from the address the request came from.",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "datasource",
+        "uid": "-- Dashboard --"
       },
       "gridPos": {
         "h": 12,
@@ -796,23 +836,66 @@
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
+            "type": "datasource",
+            "uid": "-- Dashboard --"
           },
-          "expr": "sort_desc(count by (country) (sum by (visitor, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") | country != \"\" [$__range]))))",
-          "refId": "A",
-          "queryType": "instant",
-          "format": "table"
+          "panelId": 5,
+          "refId": "A"
         }
       ],
       "transformations": [
         {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "country",
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": ".+"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "country": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "visitor": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "distinctCount"
+                ]
+              }
+            }
+          }
+        },
+        {
           "id": "organize",
           "options": {
             "renameByName": {
-              "Value": "Visitors",
-              "Value #A": "Visitors"
+              "visitor (distinctCount)": "Visitors"
             }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Visitors",
+                "desc": true
+              }
+            ]
           }
         }
       ],
@@ -895,8 +978,8 @@
       "title": "Top countries",
       "description": "Different visitors per country over the time range.",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "datasource",
+        "uid": "-- Dashboard --"
       },
       "gridPos": {
         "h": 12,
@@ -907,13 +990,11 @@
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
+            "type": "datasource",
+            "uid": "-- Dashboard --"
           },
-          "expr": "topk(15, sort_desc(count by (country) (sum by (visitor, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") | country != \"\" [$__range])))))",
-          "refId": "A",
-          "queryType": "instant",
-          "legendFormat": "{{country}}"
+          "panelId": 5,
+          "refId": "A"
         }
       ],
       "options": {
@@ -930,7 +1011,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^Value/",
+          "fields": "/^visitor \\(distinctCount\\)$/",
           "values": true
         }
       },
@@ -945,7 +1026,61 @@
           }
         },
         "overrides": []
-      }
+      },
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "country",
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": ".+"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "country": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "visitor": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "distinctCount"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "visitor (distinctCount)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 15
+          }
+        }
+      ]
     },
     {
       "type": "bargauge",
@@ -953,8 +1088,8 @@
       "title": "Visitors by app",
       "description": "Different visitors per app over the time range; someone on two apps counts once in each.",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "datasource",
+        "uid": "-- Dashboard --"
       },
       "gridPos": {
         "h": 12,
@@ -965,13 +1100,11 @@
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
+            "type": "datasource",
+            "uid": "-- Dashboard --"
           },
-          "expr": "sort_desc(count by (client) (sum by (visitor, client) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [$__range]))))",
-          "refId": "A",
-          "queryType": "instant",
-          "legendFormat": "{{client}}"
+          "panelId": 5,
+          "refId": "A"
         }
       ],
       "options": {
@@ -988,7 +1121,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^Value/",
+          "fields": "/^visitor \\(distinctCount\\)$/",
           "values": true
         }
       },
@@ -1064,7 +1197,55 @@
             ]
           }
         ]
-      }
+      },
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "client",
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": ".+"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "client": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "visitor": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "distinctCount"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "visitor (distinctCount)",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "row",
@@ -1214,17 +1395,18 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"b:.+\" [$__range])))",
+          "expr": "sum by (visitor, ua) (count_over_time({service_name=\"server\"} | visitor =~ \"b:.+\" [$__range]))",
           "refId": "A",
-          "queryType": "instant"
+          "queryType": "instant",
+          "format": "table"
         }
       ],
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "distinctCount"
           ],
-          "fields": "",
+          "fields": "/^visitor$/",
           "values": false
         },
         "colorMode": "none",
@@ -1251,8 +1433,8 @@
       "title": "Bot requests by User-Agent",
       "description": "Requests bots made over the time range, by the User-Agent they sent.",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "datasource",
+        "uid": "-- Dashboard --"
       },
       "gridPos": {
         "h": 8,
@@ -1263,13 +1445,11 @@
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
+            "type": "datasource",
+            "uid": "-- Dashboard --"
           },
-          "expr": "sort_desc(topk(15, sum by (ua) (count_over_time({service_name=\"server\"} | visitor =~ \"b:.+\" [$__range]))))",
-          "refId": "A",
-          "queryType": "instant",
-          "legendFormat": "{{ua}}"
+          "panelId": 20,
+          "refId": "A"
         }
       ],
       "options": {
@@ -1286,7 +1466,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^Value/",
+          "fields": "/^Value \\(sum\\)$/",
           "values": true
         }
       },
@@ -1301,7 +1481,51 @@
           }
         },
         "overrides": []
-      }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Value #A": "Value"
+            }
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "ua": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Value": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value (sum)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 15
+          }
+        }
+      ]
     }
   ]
 }
