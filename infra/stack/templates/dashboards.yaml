@@ -89,7 +89,8 @@ spec:
     metadata:
       labels: {{- include "sn.podLabels" (dict "root" . "name" "lgtm") | nindent 8 }}
       annotations:
-        # Grafana provisions alerting once, at start.
+        # Grafana reads these once, at start; dashboards it rescans.
+        checksum/provider: {{ .Files.Get "grafana/provider.yaml" | sha256sum | trunc 16 }}
         checksum/alerting: {{ include "sn.grafanaAlerting" . | sha256sum | trunc 16 }}
         {{- if .Values.lgtm.clusterPrometheus }}
         checksum/datasources: {{ include "sn.grafanaDatasources" . | sha256sum | trunc 16 }}
