@@ -1,11 +1,14 @@
-{{- /* Alias domains serve the same website, API, media and docs as domain,
-       with noindex (security-headers.yaml). The console and the dashboards redirect to domain
-       (api.<alias>/x would go to api.<domain>/x): the server takes one
-       console origin. The redirect Ingress's backend is never reached. */ -}}
+{{- /* Alias domains serve the same API, media and docs as domain, with
+       noindex (security-headers.yaml), and the photos under the website's
+       /_img, which apps on an alias read. The website, the console and the
+       dashboards redirect to domain (console.<alias>/x goes to
+       console.<domain>/x): crawlers read one site, and the server takes one
+       console origin. The redirect is temporary, as an alias may become a
+       stack's own domain. The redirect Ingress's backend is never reached. */ -}}
 {{- if .Values.aliasDomains }}
 {{- $d := required "domain is required" .Values.domain }}
-{{- $routes := list (list "" "website" 3000) (list "api" "server-api" 8080) (list "media" "imgproxy-cache" 80) (list "docs" "docs" 80) }}
-{{- $redirect := list "console" }}
+{{- $routes := list (list "api" "server-api" 8080) (list "media" "imgproxy-cache" 80) (list "docs" "docs" 80) }}
+{{- $redirect := list "" "console" }}
 {{- $bucket := include "sn.bucket" . }}
 {{- range include "sn.dashboards" . | fromJsonArray }}{{ $redirect = append $redirect .app }}{{ end }}
 {{- $alt := list }}
@@ -22,6 +25,15 @@ spec:
   ingressClassName: traefik
   rules:
   {{- range .Values.aliasDomains }}
+    - host: {{ . }}
+      http:
+        paths:
+          - path: /_img
+            pathType: Prefix
+            backend:
+              service:
+                name: imgproxy-cache
+                port: { number: 80 }
     {{- include "sn.ingressRules" (dict "routes" $routes "domain" . "bucket" $bucket) | trim | nindent 4 }}
   {{- end }}
 ---
@@ -49,7 +61,7 @@ spec:
   rules:
   {{- range $alias := .Values.aliasDomains }}
   {{- range $redirect }}
-    - host: {{ . }}.{{ $alias }}
+    - host: {{ with . }}{{ . }}.{{ end }}{{ $alias }}
       http:
         paths:
           - path: /
