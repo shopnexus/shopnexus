@@ -1,7 +1,7 @@
 {
   "uid": "shopnexus-users",
   "title": "Users",
-  "description": "People online, requests a minute, apps and countries, counted from the server's access log in Loki.",
+  "description": "How many people use ShopNexus, from which app and country, counted from the visits stream in Loki.",
   "tags": [
     "shopnexus",
     "users"
@@ -12,7 +12,7 @@
   "version": 1,
   "refresh": "5m",
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "timepicker": {},
@@ -29,7 +29,7 @@
     {
       "type": "row",
       "id": 1,
-      "title": "Now",
+      "title": "People",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -43,7 +43,7 @@
       "type": "stat",
       "id": 2,
       "title": "Online now",
-      "description": "Visitors with a request in the last 5 minutes: signed-in accounts, console members and guests (one guest per address a day). Bots are left out, and so are guests who only search: crawlers posing as browsers do that.",
+      "description": "People with a request in the last 5 minutes: accounts, staff and guests, one guest per address a day. Bots are left out, and so are guests who only search: crawlers posing as browsers do that.",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -60,24 +60,12 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [5m])))",
+          "expr": "sum by (visitor, client, country) (count_over_time({service_name=\"visits\"} | visitor =~ \"[agm]:.+\" [5m]))",
           "refId": "A",
-          "queryType": "instant"
+          "queryType": "instant",
+          "format": "table"
         }
       ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "none",
-        "graphMode": "none",
-        "textMode": "value",
-        "justifyMode": "auto"
-      },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -85,20 +73,38 @@
           "noValue": "0",
           "color": {
             "mode": "fixed",
-            "fixedColor": "#3987e5"
+            "fixedColor": "#199e70"
           }
         },
         "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "distinctCount"
+          ],
+          "fields": "/^visitor$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
       }
     },
     {
       "type": "stat",
       "id": 3,
       "title": "Signed in now",
-      "description": "Accounts signed in on the app or the website with a request in the last 5 minutes.",
+      "description": "Accounts with a request in the last 5 minutes.",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "datasource",
+        "uid": "-- Dashboard --"
       },
       "gridPos": {
         "h": 4,
@@ -109,170 +115,25 @@
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "count(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"a:.+\" [5m])))",
-          "refId": "A",
-          "queryType": "instant"
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "none",
-        "graphMode": "none",
-        "textMode": "value",
-        "justifyMode": "auto"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "0",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3987e5"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "stat",
-      "id": 4,
-      "title": "Requests / min",
-      "description": "API requests a minute over the last 5 minutes, health probes and bots left out.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 8,
-        "y": 1
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(rate(http_server_request_duration_seconds_count{job=\"server\",client!=\"bot\",http_route!~\"/(healthz|readyz)\"}[5m])) * 60",
-          "refId": "A",
-          "legendFormat": "__auto"
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "none",
-        "graphMode": "area",
-        "textMode": "value",
-        "justifyMode": "auto"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqpm",
-          "decimals": 0,
-          "noValue": "0",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3987e5"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "stat",
-      "id": 5,
-      "title": "Visitors in range",
-      "description": "Different visitors over the dashboard's time range, without guests who only search.",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 12,
-        "y": 1
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sum by (visitor, client, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [$__range]))",
-          "refId": "A",
-          "queryType": "instant",
-          "format": "table"
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "distinctCount"
-          ],
-          "fields": "/^visitor$/",
-          "values": false
-        },
-        "colorMode": "none",
-        "graphMode": "none",
-        "textMode": "value",
-        "justifyMode": "auto"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "0",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3987e5"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "stat",
-      "id": 6,
-      "title": "Signed in, in range",
-      "description": "Different signed-in accounts over the time range.",
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 16,
-        "y": 1
-      },
-      "targets": [
-        {
-          "datasource": {
             "type": "datasource",
             "uid": "-- Dashboard --"
           },
-          "panelId": 5,
+          "panelId": 2,
           "refId": "A"
         }
       ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -284,19 +145,12 @@
         "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
-        "justifyMode": "auto"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "0",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3987e5"
-          }
-        },
-        "overrides": []
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
       },
       "transformations": [
         {
@@ -321,7 +175,141 @@
     },
     {
       "type": "stat",
-      "id": 7,
+      "id": 4,
+      "title": "Visitors in range",
+      "description": "Different people over the time range. A guest who comes back on another day counts again. Bots are left out, and so are guests who only search: crawlers posing as browsers do that.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (visitor, client, country) (count_over_time({service_name=\"visits\"} | visitor =~ \"[agm]:.+\" [$__range]))",
+          "refId": "A",
+          "queryType": "instant",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "distinctCount"
+          ],
+          "fields": "/^visitor$/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "id": 5,
+      "title": "Signed in, in range",
+      "description": "Different accounts over the time range.",
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 4,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "distinctCount"
+          ],
+          "fields": "/^visitor$/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
+      },
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "visitor",
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": "^a:.*"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "id": 6,
       "title": "Countries in range",
       "description": "Countries the visitors came from over the time range.",
       "datasource": {
@@ -331,7 +319,7 @@
       "gridPos": {
         "h": 4,
         "w": 4,
-        "x": 20,
+        "x": 16,
         "y": 1
       },
       "targets": [
@@ -340,10 +328,22 @@
             "type": "datasource",
             "uid": "-- Dashboard --"
           },
-          "panelId": 5,
+          "panelId": 4,
           "refId": "A"
         }
       ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -355,19 +355,12 @@
         "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
-        "justifyMode": "auto"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "0",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3987e5"
-          }
-        },
-        "overrides": []
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
       },
       "transformations": [
         {
@@ -391,6 +384,64 @@
       ]
     },
     {
+      "type": "stat",
+      "id": 7,
+      "title": "Bots in range",
+      "description": "Different bots over the time range: crawlers, link previews, scanners and scripts, one per address a day. They are not in the other numbers.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (visitor, ua) (count_over_time({service_name=\"visits\"} | visitor =~ \"b:.+\" [$__range]))",
+          "refId": "A",
+          "queryType": "instant",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "distinctCount"
+          ],
+          "fields": "/^visitor$/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
+      }
+    },
+    {
       "type": "row",
       "id": 8,
       "title": "Over time",
@@ -406,15 +457,15 @@
     {
       "type": "timeseries",
       "id": 9,
-      "title": "Online by app",
-      "description": "Visitors with a request in the 5 minutes before each point, by the app they used; someone on two apps counts once in each.",
+      "title": "People online, by app",
+      "description": "People with a request in the 5 minutes before each point. Someone on two apps counts once in each.",
       "datasource": {
         "type": "loki",
         "uid": "loki"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
+        "h": 9,
+        "w": 16,
         "x": 0,
         "y": 6
       },
@@ -424,17 +475,19 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count by (client) (sum by (visitor, client) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [5m])))",
+          "expr": "count by (client) (sum by (visitor, client) (count_over_time({service_name=\"visits\"} | visitor =~ \"[agm]:.+\" [5m])))",
           "refId": "A-do-not-chunk",
           "queryType": "range",
           "legendFormat": "{{client}}"
         }
       ],
+      "interval": "5m",
       "options": {
         "legend": {
+          "showLegend": true,
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -444,17 +497,27 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "min": 0,
           "decimals": 0,
+          "min": 0,
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
             "fillOpacity": 25,
+            "gradientMode": "none",
+            "lineInterpolation": "monotone",
             "showPoints": "never",
+            "pointSize": 6,
             "spanNulls": false,
+            "axisSoftMin": 0,
+            "axisBorderShow": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.7,
             "stacking": {
               "mode": "normal",
               "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           }
         },
@@ -469,7 +532,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#3987e5"
+                  "fixedColor": "#199e70"
                 }
               }
             ]
@@ -484,110 +547,6 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#d95926"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "console"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#199e70"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "other"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#c98500"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "interval": "1m"
-    },
-    {
-      "type": "timeseries",
-      "id": 10,
-      "title": "Requests / min by app",
-      "description": "API requests a minute by the app that sent them, health probes and bots left out.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 6
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (client) (rate(http_server_request_duration_seconds_count{job=\"server\",client!=\"bot\",http_route!~\"/(healthz|readyz)\",client!=\"\"}[$__rate_interval])) * 60",
-          "refId": "A",
-          "legendFormat": "{{client}}"
-        }
-      ],
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqpm",
-          "min": 0,
-          "decimals": 0,
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 25,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            }
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "website"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
                   "fixedColor": "#3987e5"
                 }
               }
@@ -596,21 +555,6 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "android"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#d95926"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "console"
             },
             "properties": [
@@ -618,7 +562,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#199e70"
+                  "fixedColor": "#c98500"
                 }
               }
             ]
@@ -633,7 +577,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#c98500"
+                  "fixedColor": "#898781"
                 }
               }
             ]
@@ -642,19 +586,123 @@
       }
     },
     {
+      "type": "bargauge",
+      "id": 10,
+      "title": "Visitors by app",
+      "description": "Different people per app over the time range. Someone on two apps counts once in each.",
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 4,
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "client",
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": ".+"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "client": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "visitor": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "distinctCount"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "visitor (distinctCount)",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "text": {
+          "titleSize": 13,
+          "valueSize": 15
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^visitor \\(distinctCount\\)$/",
+          "values": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#199e70"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
       "type": "timeseries",
       "id": 11,
-      "title": "Visitors in the past hour",
-      "description": "Different visitors in the hour before each point: signed in, guests and console members.",
+      "title": "Visitors in each hour",
+      "description": "Different people in the hour from each bar on; the last one is still filling.",
       "datasource": {
         "type": "loki",
         "uid": "loki"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 12,
         "x": 0,
-        "y": 14
+        "y": 15
       },
       "targets": [
         {
@@ -662,17 +710,19 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count by (kind) (label_replace(label_replace(label_replace(sum by (visitor) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [1h])), \"kind\", \"Signed in\", \"visitor\", \"a:.*\"), \"kind\", \"Guests\", \"visitor\", \"g:.*\"), \"kind\", \"Console\", \"visitor\", \"m:.*\"))",
+          "expr": "count by (kind) (label_replace(label_replace(label_replace(sum by (visitor) (count_over_time({service_name=\"visits\"} | visitor =~ \"[agm]:.+\" [1h] offset -1h)), \"kind\", \"Signed in\", \"visitor\", \"a:.*\"), \"kind\", \"Guests\", \"visitor\", \"g:.*\"), \"kind\", \"Staff\", \"visitor\", \"m:.*\"))",
           "refId": "A-do-not-chunk",
           "queryType": "range",
           "legendFormat": "{{kind}}"
         }
       ],
+      "interval": "1h",
       "options": {
         "legend": {
+          "showLegend": true,
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -682,17 +732,27 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "min": 0,
           "decimals": 0,
+          "min": 0,
           "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 25,
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "lineInterpolation": "linear",
             "showPoints": "never",
-            "spanNulls": false,
+            "pointSize": 6,
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "axisBorderShow": false,
+            "barAlignment": 1,
+            "barWidthFactor": 0.7,
             "stacking": {
               "mode": "normal",
               "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           }
         },
@@ -707,7 +767,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#3987e5"
+                  "fixedColor": "#199e70"
                 }
               }
             ]
@@ -722,7 +782,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#d95926"
+                  "fixedColor": "#3987e5"
                 }
               }
             ]
@@ -730,66 +790,103 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Console"
+              "options": "Staff"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#199e70"
+                  "fixedColor": "#c98500"
                 }
               }
             ]
           }
         ]
-      },
-      "interval": "5m"
+      }
     },
     {
-      "type": "bargauge",
+      "type": "table",
       "id": 12,
-      "title": "Most used routes",
-      "description": "The API routes called most over the time range, health probes and bots left out.",
+      "title": "What people use most",
+      "description": "API routes by requests from the people counted here, over the time range.",
       "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
+        "type": "loki",
+        "uid": "loki"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 12,
         "x": 12,
-        "y": 14
+        "y": 15
       },
       "targets": [
         {
           "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+            "type": "loki",
+            "uid": "loki"
           },
-          "expr": "sort_desc(topk(10, sum by (http_route) (increase(http_server_request_duration_seconds_count{job=\"server\",client!=\"bot\",http_route!~\"/healthz|/readyz|\"}[$__range]))))",
+          "expr": "topk(10, sum by (route) (count_over_time({service_name=\"visits\"} | visitor =~ \"[agm]:.+\" | label_format route=`{{ trimPrefix \"/v1/\" .route }}` [$__range])))",
           "refId": "A",
-          "legendFormat": "{{http_route}}",
-          "instant": true,
-          "range": false
+          "queryType": "instant",
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "Value"
+            }
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "route": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Value": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "route": "Route",
+              "Value (sum)": "Requests"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Requests",
+                "desc": true
+              }
+            ]
+          }
         }
       ],
       "options": {
-        "orientation": "horizontal",
-        "displayMode": "basic",
-        "showUnfilled": true,
-        "valueMode": "text",
-        "namePlacement": "left",
-        "text": {
-          "titleSize": 13,
-          "valueSize": 16
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
         }
       },
       "fieldConfig": {
@@ -799,22 +896,54 @@
           "min": 0,
           "color": {
             "mode": "fixed",
-            "fixedColor": "#3987e5"
+            "fixedColor": "#199e70"
+          },
+          "custom": {
+            "align": "left"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Route"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 250
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "type": "row",
       "id": 13,
-      "title": "Where",
+      "title": "Where they are",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 22
+        "y": 24
       },
       "panels": []
     },
@@ -828,10 +957,10 @@
         "uid": "-- Dashboard --"
       },
       "gridPos": {
-        "h": 12,
-        "w": 12,
+        "h": 11,
+        "w": 16,
         "x": 0,
-        "y": 23
+        "y": 25
       },
       "targets": [
         {
@@ -839,7 +968,7 @@
             "type": "datasource",
             "uid": "-- Dashboard --"
           },
-          "panelId": 5,
+          "panelId": 4,
           "refId": "A"
         }
       ],
@@ -940,7 +1069,7 @@
                   "fixed": 6
                 },
                 "color": {
-                  "fixed": "#3987e5"
+                  "fixed": "#199e70"
                 },
                 "opacity": 0.6,
                 "symbol": {
@@ -976,16 +1105,16 @@
       "type": "bargauge",
       "id": 15,
       "title": "Top countries",
-      "description": "Different visitors per country over the time range.",
+      "description": "Different people per country over the time range.",
       "datasource": {
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
       "gridPos": {
-        "h": 12,
-        "w": 6,
-        "x": 12,
-        "y": 23
+        "h": 11,
+        "w": 8,
+        "x": 16,
+        "y": 25
       },
       "targets": [
         {
@@ -993,40 +1122,10 @@
             "type": "datasource",
             "uid": "-- Dashboard --"
           },
-          "panelId": 5,
+          "panelId": 4,
           "refId": "A"
         }
       ],
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "basic",
-        "showUnfilled": true,
-        "valueMode": "text",
-        "namePlacement": "left",
-        "text": {
-          "titleSize": 13,
-          "valueSize": 16
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/^visitor \\(distinctCount\\)$/",
-          "values": true
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3987e5"
-          }
-        },
-        "overrides": []
-      },
       "transformations": [
         {
           "id": "filterByValue",
@@ -1077,34 +1176,8 @@
         {
           "id": "limit",
           "options": {
-            "limitField": 15
+            "limitField": 10
           }
-        }
-      ]
-    },
-    {
-      "type": "bargauge",
-      "id": 16,
-      "title": "Visitors by app",
-      "description": "Different visitors per app over the time range; someone on two apps counts once in each.",
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 6,
-        "x": 18,
-        "y": 23
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          },
-          "panelId": 5,
-          "refId": "A"
         }
       ],
       "options": {
@@ -1115,7 +1188,7 @@
         "namePlacement": "left",
         "text": {
           "titleSize": 13,
-          "valueSize": 16
+          "valueSize": 15
         },
         "reduceOptions": {
           "calcs": [
@@ -1132,168 +1205,51 @@
           "min": 0,
           "color": {
             "mode": "fixed",
-            "fixedColor": "#3987e5"
+            "fixedColor": "#199e70"
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "website"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#3987e5"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "android"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#d95926"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "console"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#199e70"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "other"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#c98500"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "client",
-                "config": {
-                  "id": "regex",
-                  "options": {
-                    "value": ".+"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "groupBy",
-          "options": {
-            "fields": {
-              "client": {
-                "operation": "groupby",
-                "aggregations": []
-              },
-              "visitor": {
-                "operation": "aggregate",
-                "aggregations": [
-                  "distinctCount"
-                ]
-              }
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "visitor (distinctCount)",
-                "desc": true
-              }
-            ]
-          }
-        }
-      ]
+        "overrides": []
+      }
     },
     {
       "type": "row",
-      "id": 17,
-      "title": "Who",
+      "id": 16,
+      "title": "Who is online, and which bots",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 36
       },
       "panels": []
     },
     {
       "type": "table",
-      "id": 18,
+      "id": 17,
       "title": "Online now",
-      "description": "Each visitor of the last 5 minutes. a: is an account ID, m: a console member ID, g: a guest (a hash of their address and the day). Bots are in the Bots row.",
+      "description": "People of the last 5 minutes. a: is an account ID, m: a staff member ID, g: a guest (a hash of their address and the day).",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "datasource",
+        "uid": "-- Dashboard --"
       },
       "gridPos": {
-        "h": 10,
-        "w": 24,
+        "h": 9,
+        "w": 12,
         "x": 0,
-        "y": 36
+        "y": 37
       },
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
+            "type": "datasource",
+            "uid": "-- Dashboard --"
           },
-          "expr": "topk(100, sum by (visitor, client, country) (count_over_time({service_name=\"server\"} | visitor =~ \"[am]:.+\" or (visitor =~ \"g:.+\" and route != \"/v1/search\") [5m])))",
-          "refId": "A",
-          "queryType": "instant",
-          "format": "table"
+          "panelId": 2,
+          "refId": "A"
         }
       ],
       "transformations": [
-        {
-          "id": "labelsToFields",
-          "options": {
-            "mode": "columns"
-          }
-        },
         {
           "id": "organize",
           "options": {
@@ -1311,8 +1267,8 @@
               "visitor": "Visitor",
               "client": "App",
               "country": "Country",
-              "Value": "Requests, last 5 min",
-              "Value #A": "Requests, last 5 min"
+              "Value": "Requests",
+              "Value #A": "Requests"
             }
           }
         },
@@ -1321,7 +1277,7 @@
           "options": {
             "sort": [
               {
-                "field": "Requests, last 5 min",
+                "field": "Requests",
                 "desc": true
               }
             ]
@@ -1332,15 +1288,13 @@
         "showHeader": true,
         "cellHeight": "sm",
         "footer": {
-          "show": false,
-          "reducer": [
-            "sum"
-          ],
-          "fields": ""
+          "show": false
         }
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "decimals": 0,
           "custom": {
             "align": "auto",
             "filterable": true
@@ -1350,12 +1304,36 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Requests, last 5 min"
+              "options": "App"
             },
             "properties": [
               {
                 "id": "custom.width",
-                "value": 180
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Country"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
               }
             ]
           }
@@ -1363,84 +1341,19 @@
       }
     },
     {
-      "type": "row",
-      "id": 19,
-      "title": "Bots",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 46
-      },
-      "panels": []
-    },
-    {
-      "type": "stat",
-      "id": 20,
-      "title": "Bots in range",
-      "description": "Different bots over the time range: crawlers, link previews, headless browsers, scanners and scripts, one per address a day. A bot posing as a browser counts as a guest, unless all it does is search; its requests still count.",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 6,
-        "x": 0,
-        "y": 47
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sum by (visitor, ua) (count_over_time({service_name=\"server\"} | visitor =~ \"b:.+\" [$__range]))",
-          "refId": "A",
-          "queryType": "instant",
-          "format": "table"
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "distinctCount"
-          ],
-          "fields": "/^visitor$/",
-          "values": false
-        },
-        "colorMode": "none",
-        "graphMode": "none",
-        "textMode": "value",
-        "justifyMode": "auto"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "0",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3987e5"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
       "type": "bargauge",
-      "id": 21,
-      "title": "Bot requests by User-Agent",
+      "id": 18,
+      "title": "Bot requests, by User-Agent",
       "description": "Requests bots made over the time range, by the User-Agent they sent.",
       "datasource": {
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
       "gridPos": {
-        "h": 8,
-        "w": 18,
-        "x": 6,
-        "y": 47
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 37
       },
       "targets": [
         {
@@ -1448,40 +1361,10 @@
             "type": "datasource",
             "uid": "-- Dashboard --"
           },
-          "panelId": 20,
+          "panelId": 7,
           "refId": "A"
         }
       ],
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "basic",
-        "showUnfilled": true,
-        "valueMode": "text",
-        "namePlacement": "left",
-        "text": {
-          "titleSize": 13,
-          "valueSize": 16
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/^Value \\(sum\\)$/",
-          "values": true
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3987e5"
-          }
-        },
-        "overrides": []
-      },
       "transformations": [
         {
           "id": "organize",
@@ -1525,7 +1408,37 @@
             "limitField": 15
           }
         }
-      ]
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 15
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Value \\(sum\\)$/",
+          "values": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#898781"
+          }
+        },
+        "overrides": []
+      }
     }
   ]
 }

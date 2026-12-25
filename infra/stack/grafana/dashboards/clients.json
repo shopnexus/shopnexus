@@ -1,7 +1,7 @@
 {
   "uid": "shopnexus-clients",
   "title": "Clients",
-  "description": "What the website and the app see: page speed, script errors, request times on the network and search clicks.",
+  "description": "What people get from the website and the app: page speed, script errors, API calls over the network and search results opened. Bots are left out.",
   "tags": [
     "shopnexus",
     "clients"
@@ -10,9 +10,9 @@
   "graphTooltip": 1,
   "schemaVersion": 41,
   "version": 1,
-  "refresh": "30s",
+  "refresh": "5m",
   "time": {
-    "from": "now-24h",
+    "from": "now-7d",
     "to": "now"
   },
   "timepicker": {},
@@ -31,7 +31,7 @@
         "query": "website,android",
         "includeAll": true,
         "multi": false,
-        "allValue": ".+",
+        "allValue": "website|android",
         "current": {
           "selected": true,
           "text": "All",
@@ -59,10 +59,23 @@
   },
   "panels": [
     {
-      "type": "stat",
+      "type": "row",
       "id": 1,
-      "title": "LCP p75",
-      "description": "Largest contentful paint of website page views; Google counts under 2.5 s as good, over the time range.",
+      "title": "Website",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "id": 2,
+      "title": "Main content (LCP)",
+      "description": "Three page loads in four show their main content within this time. Good under 2.5 s, poor over 4 s.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -71,7 +84,7 @@
         "h": 4,
         "w": 4,
         "x": 0,
-        "y": 0
+        "y": 1
       },
       "targets": [
         {
@@ -97,9 +110,12 @@
         "colorMode": "value",
         "graphMode": "none",
         "textMode": "value",
-        "justifyMode": "center",
+        "justifyMode": "auto",
         "wideLayout": true,
-        "showPercentChange": false
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
       },
       "fieldConfig": {
         "defaults": {
@@ -112,8 +128,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#0ca30c",
+                "color": "text",
                 "value": null
+              },
+              {
+                "color": "#0ca30c",
+                "value": 0
               },
               {
                 "color": "#fab219",
@@ -131,9 +151,9 @@
     },
     {
       "type": "stat",
-      "id": 2,
-      "title": "INP p75",
-      "description": "Interaction to next paint; good is under 200 ms, over the time range.",
+      "id": 3,
+      "title": "Tap response (INP)",
+      "description": "Three visits in four respond to a tap or key within this time. Good under 200 ms, poor over 500 ms. Between 100 and 250 ms it is an estimate.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -142,7 +162,7 @@
         "h": 4,
         "w": 4,
         "x": 4,
-        "y": 0
+        "y": 1
       },
       "targets": [
         {
@@ -168,9 +188,12 @@
         "colorMode": "value",
         "graphMode": "none",
         "textMode": "value",
-        "justifyMode": "center",
+        "justifyMode": "auto",
         "wideLayout": true,
-        "showPercentChange": false
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
       },
       "fieldConfig": {
         "defaults": {
@@ -183,8 +206,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#0ca30c",
+                "color": "text",
                 "value": null
+              },
+              {
+                "color": "#0ca30c",
+                "value": 0
               },
               {
                 "color": "#fab219",
@@ -202,9 +229,9 @@
     },
     {
       "type": "stat",
-      "id": 3,
-      "title": "CLS p75",
-      "description": "Cumulative layout shift; good is under 0.1, over the time range.",
+      "id": 4,
+      "title": "Layout jumps (CLS)",
+      "description": "How much the page moves while it loads, 0 for none. Good under 0.1, poor over 0.25.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -213,7 +240,7 @@
         "h": 4,
         "w": 4,
         "x": 8,
-        "y": 0
+        "y": 1
       },
       "targets": [
         {
@@ -239,13 +266,16 @@
         "colorMode": "value",
         "graphMode": "none",
         "textMode": "value",
-        "justifyMode": "center",
+        "justifyMode": "auto",
         "wideLayout": true,
-        "showPercentChange": false
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "color": {
             "mode": "thresholds"
           },
@@ -254,8 +284,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#0ca30c",
+                "color": "text",
                 "value": null
+              },
+              {
+                "color": "#0ca30c",
+                "value": 0
               },
               {
                 "color": "#fab219",
@@ -274,9 +308,9 @@
     },
     {
       "type": "stat",
-      "id": 4,
-      "title": "Script errors",
-      "description": "Uncaught website errors in the time range.",
+      "id": 5,
+      "title": "First byte (TTFB)",
+      "description": "Three page loads in four get their first byte within this time: the network and the server. Good under 0.8 s, poor over 1.8 s.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -285,7 +319,7 @@
         "h": 4,
         "w": 4,
         "x": 12,
-        "y": 0
+        "y": 1
       },
       "targets": [
         {
@@ -293,9 +327,11 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(client_errors_total{app=~\"$app\"}[$__range])) or vector(0)",
+          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"TTFB\"}[$__range])))",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "options": {
@@ -307,19 +343,156 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
-        "justifyMode": "center",
+        "justifyMode": "auto",
         "wideLayout": true,
-        "showPercentChange": false
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "s",
           "color": {
             "mode": "thresholds"
           },
           "noValue": "–",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "#0ca30c",
+                "value": 0
+              },
+              {
+                "color": "#fab219",
+                "value": 0.8
+              },
+              {
+                "color": "#d03b3b",
+                "value": 1.8
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 6,
+      "title": "Page loads measured",
+      "description": "Page loads behind the four times beside it, bots left out. Under about 100, one slow visitor moves them a lot, so take a longer range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(client_web_vital_duration_seconds_count{app=~\"$app\",name=\"TTFB\"}[$__range])) or vector(0)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 7,
+      "title": "Script errors",
+      "description": "Errors the website did not catch.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({service_name=~\"$app\"} |= \"client error\" [$__range])) or vector(0)",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -332,17 +505,292 @@
                 "value": 1
               }
             ]
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       }
     },
     {
+      "type": "timeseries",
+      "id": 8,
+      "title": "How a page loads",
+      "description": "The three moments of a page load, for three loads in four (p75). High from the first byte on: the network or the server. A wide gap after it: images or scripts.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"TTFB\"}[$__rate_interval])))",
+          "refId": "A",
+          "legendFormat": "First byte"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"FCP\"}[$__rate_interval])))",
+          "refId": "B",
+          "legendFormat": "First paint"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"LCP\"}[$__rate_interval])))",
+          "refId": "C",
+          "legendFormat": "Main content"
+        }
+      ],
+      "interval": "1h",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "lineInterpolation": "monotone",
+            "showPoints": "always",
+            "pointSize": 6,
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "axisBorderShow": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.7,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "First byte"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#898781"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "First paint"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3987e5"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Main content"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#199e70"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "id": 9,
+      "title": "How to read these",
+      "description": "",
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 5
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "| Measure | Good | Poor | If it is poor, look at |\n|:--|:--|:--|:--|\n| **LCP** main content shows | < 2.5 s | > 4 s | TTFB first, then large images |\n| **INP** tap gets a response | < 200 ms | > 500 ms | heavy scripts on the page |\n| **CLS** layout jumps | < 0.1 | > 0.25 | images without a size, late banners |\n| **TTFB** first byte arrives | < 0.8 s | > 1.8 s | the Server dashboard |\n\n**p75**: three visits in four are at least this fast. **p95**: 95 in 100 are.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 10,
+      "title": "Script errors over time",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 10,
+        "x": 0,
+        "y": 13
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({service_name=~\"$app\"} |= \"client error\" [$__interval] offset -$__interval))",
+          "refId": "A-do-not-chunk",
+          "queryType": "range",
+          "legendFormat": "Errors"
+        }
+      ],
+      "interval": "1h",
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "No errors",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#fab219"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "lineInterpolation": "linear",
+            "showPoints": "never",
+            "pointSize": 6,
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "axisBorderShow": false,
+            "barAlignment": 1,
+            "barWidthFactor": 0.7,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "logs",
+      "id": 11,
+      "title": "Latest script errors",
+      "description": "Open a line for its stack.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 14,
+        "x": 10,
+        "y": 13
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{service_name=~\"$app\"} |= \"client error\" | line_format \"{{ .page }} · {{ .error }}\"",
+          "refId": "A-do-not-chunk",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "prettifyLogMessage": false
+      }
+    },
+    {
+      "type": "row",
+      "id": 12,
+      "title": "Android app",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 20
+      },
+      "panels": []
+    },
+    {
       "type": "stat",
-      "id": 5,
-      "title": "App request p95",
-      "description": "API calls as the app timed them, network included, over the time range.",
+      "id": 13,
+      "title": "API call takes (p95)",
+      "description": "95 calls in 100 finish within this time as the app timed them, network included. Good under 1 s, poor over 3 s.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -350,8 +798,8 @@
       "gridPos": {
         "h": 4,
         "w": 4,
-        "x": 16,
-        "y": 0
+        "x": 0,
+        "y": 21
       },
       "targets": [
         {
@@ -377,9 +825,12 @@
         "colorMode": "value",
         "graphMode": "none",
         "textMode": "value",
-        "justifyMode": "center",
+        "justifyMode": "auto",
         "wideLayout": true,
-        "showPercentChange": false
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
       },
       "fieldConfig": {
         "defaults": {
@@ -392,8 +843,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#199e70",
+                "color": "text",
                 "value": null
+              },
+              {
+                "color": "#0ca30c",
+                "value": 0
               },
               {
                 "color": "#fab219",
@@ -411,9 +866,9 @@
     },
     {
       "type": "stat",
-      "id": 6,
-      "title": "Search CTR",
-      "description": "Results opened per result shown, in the time range.",
+      "id": 14,
+      "title": "Calls that failed",
+      "description": "Calls with no answer or a 5xx, of all calls the app made.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -421,8 +876,8 @@
       "gridPos": {
         "h": 4,
         "w": 4,
-        "x": 20,
-        "y": 0
+        "x": 0,
+        "y": 25
       },
       "targets": [
         {
@@ -430,9 +885,11 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(increase(client_search_clicks_total{app=~\"$app\"}[$__range])) / sum(increase(client_search_impressions_total{app=~\"$app\"}[$__range]))) >= 0",
+          "expr": "(sum(increase(client_request_duration_seconds_count{app=~\"$app\",http_response_status_code=~\"0|5..\"}[$__range])) or vector(0)) / sum(increase(client_request_duration_seconds_count{app=~\"$app\"}[$__range]))",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "options": {
@@ -444,11 +901,14 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
-        "justifyMode": "center",
+        "justifyMode": "auto",
         "wideLayout": true,
-        "showPercentChange": false
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
       },
       "fieldConfig": {
         "defaults": {
@@ -457,559 +917,46 @@
             "mode": "thresholds"
           },
           "noValue": "–",
+          "decimals": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "#199e70",
+                "color": "text",
                 "value": null
-              }
-            ]
-          },
-          "decimals": 1
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "row",
-      "id": 7,
-      "title": "Website speed",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 4
-      },
-      "panels": []
-    },
-    {
-      "type": "timeseries",
-      "id": 8,
-      "title": "LCP p75",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"LCP\"}[$__rate_interval])))",
-          "refId": "A",
-          "legendFormat": "LCP"
-        }
-      ],
-      "options": {
-        "legend": {
-          "showLegend": false,
-          "displayMode": "list",
-          "placement": "bottom",
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "spanNulls": true,
-            "axisSoftMin": 0,
-            "axisBorderShow": false,
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#199e70"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+              },
               {
                 "color": "#0ca30c",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#fab219",
-                "value": 2.5
+                "value": 0.01
               },
               {
                 "color": "#d03b3b",
-                "value": 4
+                "value": 0.05
               }
             ]
           }
         },
         "overrides": []
       }
-    },
-    {
-      "type": "timeseries",
-      "id": 9,
-      "title": "INP p75",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"INP\"}[$__rate_interval])))",
-          "refId": "A",
-          "legendFormat": "INP"
-        }
-      ],
-      "options": {
-        "legend": {
-          "showLegend": false,
-          "displayMode": "list",
-          "placement": "bottom",
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "spanNulls": true,
-            "axisSoftMin": 0,
-            "axisBorderShow": false,
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#199e70"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#0ca30c",
-                "value": null
-              },
-              {
-                "color": "#fab219",
-                "value": 0.2
-              },
-              {
-                "color": "#d03b3b",
-                "value": 0.5
-              }
-            ]
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 10,
-      "title": "CLS p75",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_cls_bucket{app=~\"$app\"}[$__rate_interval])))",
-          "refId": "A",
-          "legendFormat": "CLS"
-        }
-      ],
-      "options": {
-        "legend": {
-          "showLegend": false,
-          "displayMode": "list",
-          "placement": "bottom",
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "spanNulls": true,
-            "axisSoftMin": 0,
-            "axisBorderShow": false,
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#199e70"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#0ca30c",
-                "value": null
-              },
-              {
-                "color": "#fab219",
-                "value": 0.1
-              },
-              {
-                "color": "#d03b3b",
-                "value": 0.25
-              }
-            ]
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 11,
-      "title": "First paint and first byte, p75",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 24,
-        "x": 0,
-        "y": 13
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"FCP\"}[$__rate_interval])))",
-          "refId": "A",
-          "legendFormat": "FCP"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "histogram_quantile(0.75, sum by (le) (rate(client_web_vital_duration_seconds_bucket{app=~\"$app\",name=\"TTFB\"}[$__rate_interval])))",
-          "refId": "B",
-          "legendFormat": "TTFB"
-        }
-      ],
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "mean",
-            "max"
-          ],
-          "sortBy": "Max",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "spanNulls": true,
-            "axisSoftMin": 0,
-            "axisBorderShow": false,
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            }
-          },
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#199e70"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "FCP"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#3987e5"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "TTFB"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#d95926"
-                }
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "type": "row",
-      "id": 12,
-      "title": "Website errors",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 20
-      },
-      "panels": []
-    },
-    {
-      "type": "timeseries",
-      "id": 13,
-      "title": "Script errors",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 8,
-        "x": 0,
-        "y": 21
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(increase(client_errors_total{app=~\"$app\"}[$__rate_interval]))",
-          "refId": "A",
-          "legendFormat": "errors"
-        }
-      ],
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "mean",
-            "max"
-          ],
-          "sortBy": "Max",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "drawStyle": "bars",
-            "lineWidth": 1,
-            "fillOpacity": 70,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "spanNulls": true,
-            "axisSoftMin": 0,
-            "axisBorderShow": false,
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            }
-          },
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#199e70"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "errors"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#d03b3b"
-                }
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "type": "logs",
-      "id": 14,
-      "title": "Latest script errors",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 16,
-        "x": 8,
-        "y": 21
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "{service_name=\"server\"} |= \"client error\" | line_format \"{{ .app }} {{ .page }} · {{ .error }}\"",
-          "refId": "A-do-not-chunk",
-          "queryType": "range"
-        }
-      ],
-      "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "enableLogDetails": true,
-        "sortOrder": "Descending",
-        "dedupStrategy": "none",
-        "prettifyLogMessage": false
-      }
-    },
-    {
-      "type": "row",
-      "id": 15,
-      "title": "App requests",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 30
-      },
-      "panels": []
     },
     {
       "type": "table",
-      "id": 16,
-      "title": "Routes",
+      "id": 15,
+      "title": "Calls by route",
       "description": "App p95 minus server p95 is roughly the time on the network. Failed counts no answer and 5xx.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 10,
-        "w": 14,
-        "x": 0,
-        "y": 31
+        "h": 8,
+        "w": 12,
+        "x": 4,
+        "y": 21
       },
       "targets": [
         {
@@ -1017,7 +964,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (http_route) (rate(client_request_duration_seconds_count{app=~\"$app\"}[$__range])) > 0",
+          "expr": "sum by (http_route) (increase(client_request_duration_seconds_count{app=~\"$app\"}[$__range])) > 0",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -1029,7 +976,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(histogram_quantile(0.95, sum by (le, http_route) (rate(client_request_duration_seconds_bucket{app=~\"$app\"}[$__range])))) >= 0",
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(client_request_duration_seconds_bucket{app=~\"$app\"}[$__range]))) >= 0",
           "refId": "B",
           "legendFormat": "__auto",
           "instant": true,
@@ -1041,7 +988,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"server\"}[$__range]))) >= 0) and on (http_route) (sum by (http_route) (rate(client_request_duration_seconds_count{app=~\"$app\"}[$__range])) > 0)",
+          "expr": "(histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"server\",client=\"android\",client=~\"$app\"}[$__range]))) >= 0) and on (http_route) (sum by (http_route) (increase(client_request_duration_seconds_count{app=~\"$app\"}[$__range])) > 0)",
           "refId": "C",
           "legendFormat": "__auto",
           "instant": true,
@@ -1053,7 +1000,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum by (http_route) (rate(client_request_duration_seconds_count{app=~\"$app\",http_response_status_code=~\"0|5..\"}[$__range]))) > 0 or ((sum by (http_route) (rate(client_request_duration_seconds_count{app=~\"$app\"}[$__range])) > 0) * 0)",
+          "expr": "sum by (http_route) (increase(client_request_duration_seconds_count{app=~\"$app\",http_response_status_code=~\"0|5..\"}[$__range])) > 0 or ((sum by (http_route) (increase(client_request_duration_seconds_count{app=~\"$app\"}[$__range])) > 0) * 0)",
           "refId": "D",
           "legendFormat": "__auto",
           "instant": true,
@@ -1084,18 +1031,18 @@
           "id": "organize",
           "options": {
             "renameByName": {
-              "Value #A": "Calls / s",
+              "http_route": "Route",
+              "Value #A": "Calls",
               "Value #B": "App p95",
               "Value #C": "Server p95",
-              "Value #D": "Failed / s",
-              "http_route": "Route"
+              "Value #D": "Failed"
             },
             "indexByName": {
-              "Route": 0,
-              "Calls / s": 1,
-              "App p95": 2,
-              "Server p95": 3,
-              "Failed / s": 4
+              "http_route": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4
             }
           }
         }
@@ -1108,13 +1055,15 @@
         },
         "sortBy": [
           {
-            "displayName": "Calls / s",
+            "displayName": "Calls",
             "desc": true
           }
         ]
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "decimals": 0,
           "custom": {
             "align": "auto",
             "cellOptions": {
@@ -1138,16 +1087,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Calls / s"
+              "options": "Calls"
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "reqps"
-              },
-              {
                 "id": "custom.width",
-                "value": 150
+                "value": 90
               }
             ]
           },
@@ -1163,7 +1108,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 150
+                "value": 120
               },
               {
                 "id": "thresholds",
@@ -1176,11 +1121,11 @@
                     },
                     {
                       "color": "#fab219",
-                      "value": 0.5
+                      "value": 1
                     },
                     {
                       "color": "#d03b3b",
-                      "value": 1
+                      "value": 3
                     }
                   ]
                 }
@@ -1190,6 +1135,10 @@
                 "value": {
                   "type": "color-text"
                 }
+              },
+              {
+                "id": "decimals",
+                "value": 2
               }
             ]
           },
@@ -1205,7 +1154,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 150
+                "value": 120
               },
               {
                 "id": "thresholds",
@@ -1218,11 +1167,11 @@
                     },
                     {
                       "color": "#fab219",
-                      "value": 0.5
+                      "value": 1
                     },
                     {
                       "color": "#d03b3b",
-                      "value": 1
+                      "value": 3
                     }
                   ]
                 }
@@ -1232,22 +1181,22 @@
                 "value": {
                   "type": "color-text"
                 }
+              },
+              {
+                "id": "decimals",
+                "value": 2
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Failed / s"
+              "options": "Failed"
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "reqps"
-              },
-              {
                 "id": "custom.width",
-                "value": 150
+                "value": 90
               },
               {
                 "id": "thresholds",
@@ -1260,11 +1209,7 @@
                     },
                     {
                       "color": "#fab219",
-                      "value": 0.001
-                    },
-                    {
-                      "color": "#d03b3b",
-                      "value": 0.05
+                      "value": 1
                     }
                   ]
                 }
@@ -1282,18 +1227,18 @@
     },
     {
       "type": "timeseries",
-      "id": 17,
-      "title": "App p95 by network",
-      "description": "",
+      "id": 16,
+      "title": "API call time by network (p95)",
+      "description": "Mobile data slow while Wi-Fi is fine: the network, not the server.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 10,
-        "w": 10,
-        "x": 14,
-        "y": 31
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 21
       },
       "targets": [
         {
@@ -1306,17 +1251,13 @@
           "legendFormat": "{{network}}"
         }
       ],
+      "interval": "1h",
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
           "showLegend": true,
-          "calcs": [
-            "mean",
-            "max"
-          ],
-          "sortBy": "Max",
-          "sortDesc": true
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -1326,25 +1267,27 @@
       "fieldConfig": {
         "defaults": {
           "unit": "s",
+          "min": 0,
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 12,
-            "gradientMode": "opacity",
-            "showPoints": "never",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "lineInterpolation": "monotone",
+            "showPoints": "always",
+            "pointSize": 6,
             "spanNulls": true,
             "axisSoftMin": 0,
             "axisBorderShow": false,
             "barAlignment": 0,
+            "barWidthFactor": 0.7,
             "stacking": {
               "mode": "none",
               "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
-          },
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#199e70"
           }
         },
         "overrides": [
@@ -1358,7 +1301,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#3987e5"
+                  "fixedColor": "#199e70"
                 }
               }
             ]
@@ -1373,22 +1316,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#d95926"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "other"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#898781"
+                  "fixedColor": "#3987e5"
                 }
               }
             ]
@@ -1398,31 +1326,31 @@
     },
     {
       "type": "row",
-      "id": 18,
+      "id": 17,
       "title": "Search results",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 41
+        "y": 29
       },
       "panels": []
     },
     {
-      "type": "bargauge",
-      "id": 19,
-      "title": "Opened per shown, by position",
-      "description": "Clicks over impressions at each result position, in the time range.",
+      "type": "stat",
+      "id": 18,
+      "title": "Opened per 100 shown",
+      "description": "Search results people opened, of 100 that came into view (click-through rate). Higher means better results.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 9,
-        "w": 12,
+        "h": 4,
+        "w": 4,
         "x": 0,
-        "y": 42
+        "y": 30
       },
       "targets": [
         {
@@ -1430,7 +1358,124 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(increase(client_search_clicks_total{app=~\"$app\",position=\"1\"}[$__range])) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"1\"}[$__range]))) >= 0",
+          "expr": "100 * sum(increase(client_search_clicks_total{app=~\"$app\"}[$__range])) / sum(increase(client_search_impressions_total{app=~\"$app\"}[$__range]))",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "–",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 19,
+      "title": "Results shown",
+      "description": "Search results that came into view. Under a few hundred, the opened rates mean little.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 34
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(client_search_impressions_total{app=~\"$app\"}[$__range])) or vector(0)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 40
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 20,
+      "title": "Opened per 100 shown, by position",
+      "description": "Position 1 is the first result. It should fall down the list; a low first result means the ranking is off.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 4,
+        "y": 30
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (sum(increase(client_search_clicks_total{app=~\"$app\",position=\"1\"}[$__range])) or vector(0)) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"1\"}[$__range]))",
           "refId": "A",
           "legendFormat": "1",
           "instant": true,
@@ -1441,7 +1486,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(increase(client_search_clicks_total{app=~\"$app\",position=\"2\"}[$__range])) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"2\"}[$__range]))) >= 0",
+          "expr": "100 * (sum(increase(client_search_clicks_total{app=~\"$app\",position=\"2\"}[$__range])) or vector(0)) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"2\"}[$__range]))",
           "refId": "B",
           "legendFormat": "2",
           "instant": true,
@@ -1452,7 +1497,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(increase(client_search_clicks_total{app=~\"$app\",position=\"3\"}[$__range])) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"3\"}[$__range]))) >= 0",
+          "expr": "100 * (sum(increase(client_search_clicks_total{app=~\"$app\",position=\"3\"}[$__range])) or vector(0)) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"3\"}[$__range]))",
           "refId": "C",
           "legendFormat": "3",
           "instant": true,
@@ -1463,7 +1508,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(increase(client_search_clicks_total{app=~\"$app\",position=\"4-5\"}[$__range])) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"4-5\"}[$__range]))) >= 0",
+          "expr": "100 * (sum(increase(client_search_clicks_total{app=~\"$app\",position=\"4-5\"}[$__range])) or vector(0)) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"4-5\"}[$__range]))",
           "refId": "D",
           "legendFormat": "4-5",
           "instant": true,
@@ -1474,7 +1519,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(increase(client_search_clicks_total{app=~\"$app\",position=\"6-10\"}[$__range])) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"6-10\"}[$__range]))) >= 0",
+          "expr": "100 * (sum(increase(client_search_clicks_total{app=~\"$app\",position=\"6-10\"}[$__range])) or vector(0)) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"6-10\"}[$__range]))",
           "refId": "E",
           "legendFormat": "6-10",
           "instant": true,
@@ -1485,7 +1530,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(increase(client_search_clicks_total{app=~\"$app\",position=\"11-20\"}[$__range])) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"11-20\"}[$__range]))) >= 0",
+          "expr": "100 * (sum(increase(client_search_clicks_total{app=~\"$app\",position=\"11-20\"}[$__range])) or vector(0)) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"11-20\"}[$__range]))",
           "refId": "F",
           "legendFormat": "11-20",
           "instant": true,
@@ -1496,7 +1541,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(increase(client_search_clicks_total{app=~\"$app\",position=\"21+\"}[$__range])) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"21+\"}[$__range]))) >= 0",
+          "expr": "100 * (sum(increase(client_search_clicks_total{app=~\"$app\",position=\"21+\"}[$__range])) or vector(0)) / sum(increase(client_search_impressions_total{app=~\"$app\",position=\"21+\"}[$__range]))",
           "refId": "G",
           "legendFormat": "21+",
           "instant": true,
@@ -1509,9 +1554,10 @@
         "showUnfilled": true,
         "valueMode": "text",
         "namePlacement": "left",
-        "sizing": "manual",
-        "minVizHeight": 18,
-        "maxVizHeight": 18,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 15
+        },
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1522,12 +1568,12 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
+          "unit": "short",
+          "decimals": 1,
           "min": 0,
-          "noValue": "–",
           "color": {
             "mode": "fixed",
-            "fixedColor": "#3987e5"
+            "fixedColor": "#199e70"
           }
         },
         "overrides": []
@@ -1535,50 +1581,38 @@
     },
     {
       "type": "timeseries",
-      "id": 20,
-      "title": "Shown and opened",
+      "id": 21,
+      "title": "Results opened over time",
       "description": "",
       "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
+        "type": "loki",
+        "uid": "loki"
       },
       "gridPos": {
-        "h": 9,
-        "w": 12,
-        "x": 12,
-        "y": 42
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 30
       },
       "targets": [
         {
           "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+            "type": "loki",
+            "uid": "loki"
           },
-          "expr": "sum(rate(client_search_impressions_total{app=~\"$app\"}[$__rate_interval]))",
-          "refId": "A",
-          "legendFormat": "shown"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(rate(client_search_clicks_total{app=~\"$app\"}[$__rate_interval]))",
-          "refId": "B",
-          "legendFormat": "opened"
+          "expr": "sum(count_over_time({service_name=~\"$app\"} |= \"search click\" [$__interval] offset -$__interval))",
+          "refId": "A-do-not-chunk",
+          "queryType": "range",
+          "legendFormat": "Opened"
         }
       ],
+      "interval": "1h",
       "options": {
         "legend": {
-          "displayMode": "table",
+          "showLegend": false,
+          "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "mean",
-            "max"
-          ],
-          "sortBy": "Max",
-          "sortDesc": true
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -1588,59 +1622,36 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "spanNulls": true,
-            "axisSoftMin": 0,
-            "axisBorderShow": false,
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            }
-          },
+          "decimals": 0,
           "min": 0,
+          "noValue": "None opened",
           "color": {
             "mode": "fixed",
             "fixedColor": "#199e70"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "lineInterpolation": "linear",
+            "showPoints": "never",
+            "pointSize": 6,
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "axisBorderShow": false,
+            "barAlignment": 1,
+            "barWidthFactor": 0.7,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "shown"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#898781"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "opened"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#3987e5"
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       }
     }
   ]
