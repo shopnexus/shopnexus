@@ -31,7 +31,6 @@ server:
   carriers: { ghtk: { mode: "off" }, ghn: { mode: "off" } }
   # Off until a SePay merchant goes live; no boost is sold.
   payment: { mode: "off" }
-  scamChecks: "on"
   logLevel: info
   pnvTestNumbers: "false"
   emailSender: resend

@@ -19,7 +19,6 @@ server:
     merchantId: SP-TEST-KA43638
     payUrl: https://pay-sandbox.sepay.vn
     apiUrl: https://pgapi-sandbox.sepay.vn
-  scamChecks: "on"
   logLevel: debug
   pnvTestNumbers: "true"
   emailSender: log

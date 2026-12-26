@@ -295,7 +295,6 @@ x-server-env: &server-env
   SEPAY_PAY_URL: ""
   SEPAY_API_URL: ""
   # Each chat message goes to the scam classifier, as on the cluster.
-  TRUST_SCAM_CHECKS: "on"
   PNV_TEST_NUMBERS: "true"
   FCM_CREDENTIALS: ""
   EMAIL_SENDER: log

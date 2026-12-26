@@ -93,7 +93,6 @@ tests:
       - exists: { path: data.ASSIST_CALL_TIMEOUT }
       - exists: { path: data.CHOTOT_GATEWAY_URL }
       - exists: { path: data.CHOTOT_CDN_URL }
-      - exists: { path: data.TRUST_CALL_TIMEOUT }
       - exists: { path: data.AGENT_URL }
       - exists: { path: data.SEARXNG_URL }
       - exists: { path: data.DOCS_URL }
@@ -101,7 +100,6 @@ tests:
       - exists: { path: data.GATEWAY_URL }
       - exists: { path: data.GATEWAY_ADMIN_USERNAME }
       - exists: { path: data.CARRIER_GHTK }
-      - exists: { path: data.TRUST_SCAM_CHECKS }
       - exists: { path: data.CARRIER_GHN }
       - exists: { path: data.CARRIER_POLL_EVERY }
       - exists: { path: data.GHTK_API_URL }
@@ -135,7 +133,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.metadata.annotations["checksum/env"]
-          value: 93b6fa5f873256cf
+          value: b85c6b8bfa9048a8
   - it: rolls the server when the configuration changes
     documentIndex: 1
     values: [../values-prod.yaml, values-test.yaml]
@@ -143,7 +141,7 @@ tests:
     asserts:
       - notEqual:
           path: spec.template.metadata.annotations["checksum/env"]
-          value: 93b6fa5f873256cf
+          value: b85c6b8bfa9048a8
   # The reconciler calls Bifrost's admin API with the password Bifrost
   # itself reads.
   - it: reaches Bifrost's admin API with its admin password
@@ -194,12 +192,6 @@ tests:
       - equal: { path: data.ASSIST_CALL_TIMEOUT, value: 30s }
       - equal: { path: data.CHOTOT_GATEWAY_URL, value: https://gateway.chotot.com }
       - equal: { path: data.CHOTOT_CDN_URL, value: https://cdn.chotot.com }
-  # A scam check calls the model through Bifrost.
-  - it: sets the scam check settings
-    documentIndex: 0
-    values: [../values-prod.yaml, values-test.yaml]
-    asserts:
-      - equal: { path: data.TRUST_CALL_TIMEOUT, value: 20s }
   # Production runs both carriers off until a partner contract each; the
   # dev stack runs the fakes, whose dev endpoint moves their shipments.
   - it: runs production with both carriers off
