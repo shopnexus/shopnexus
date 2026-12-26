@@ -39,6 +39,8 @@ spec:
         - name: {{ .name }}
           image: {{ include "sn.image" $.Values.images.server }}
           command: [{{ .command | quote }}]
+          # A failed run's log is deleted with its container; its end stays in the pod's status.
+          terminationMessagePolicy: FallbackToLogsOnError
           {{- include "sn.serverEnv" $ | nindent 10 }}
           {{- range .env }}
             {{- if .secret }}
