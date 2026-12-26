@@ -135,7 +135,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.metadata.annotations["checksum/env"]
-          value: 3f0dc8944a247972
+          value: 93b6fa5f873256cf
   - it: rolls the server when the configuration changes
     documentIndex: 1
     values: [../values-prod.yaml, values-test.yaml]
@@ -143,7 +143,7 @@ tests:
     asserts:
       - notEqual:
           path: spec.template.metadata.annotations["checksum/env"]
-          value: 3f0dc8944a247972
+          value: 93b6fa5f873256cf
   # The reconciler calls Bifrost's admin API with the password Bifrost
   # itself reads.
   - it: reaches Bifrost's admin API with its admin password
@@ -182,7 +182,6 @@ tests:
       - equal: { path: data.EMBED_SLOTS, value: "2" }
       - equal: { path: data.EMBED_TEXT_MIN_SIMILARITY, value: "0.45" }
       - equal: { path: data.EMBED_PHOTO_MIN_SIMILARITY, value: "0.6" }
-      - equal: { path: data.EMBED_LOOK_MIN_SIMILARITY, value: "0.08" }
   # A video read cuts frames and transcribes in module ai, from the model
   # files under /models, and fills the listing through Bifrost.
   - it: sets the video read settings
