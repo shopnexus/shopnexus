@@ -83,6 +83,7 @@ grep -qF -- 'redirections' <<<"$proxy" &&{ echo "FAIL: behind-proxy edge must no
 for e in direct behind-proxy; do eq "$(yq '.image' "cluster/k3d-$e.yaml")" rancher/k3s:v1.37.1-k3s1 "k3s version the edge check assumes"; done
 # An OOM kills one process, not the agent's whole pod.
 for e in direct behind-proxy; do eq "$(yq '.files[] | select(.description=="kubelet OOM") | .source' "cluster/k3d-$e.yaml" | yq .singleProcessOOMKill)" true "k3d-$e kubelet singleProcessOOMKill"; done
+for e in direct behind-proxy; do eq "$(yq '.files[] | select(.description=="kubelet image age") | .source' "cluster/k3d-$e.yaml" | yq .imageMaximumGCAge)" 168h "k3d-$e kubelet imageMaximumGCAge"; done
 # The dashboards' IngressRoute reaches Restate and Argo CD in other namespaces.
 for e in "$direct" "$proxy"; do grep -qF -- '--providers.kubernetescrd.allowCrossNamespace=true' <<<"$e" || { echo "FAIL: an edge lacks allowCrossNamespace" >&2; fails=$((fails + 1)); }; done
 # Argo CD sits behind the console's sign-in, which lets admins only, and asks for none itself.

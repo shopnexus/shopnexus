@@ -790,7 +790,7 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
+        "w": 24,
         "x": 0,
         "y": 23
       },
@@ -890,19 +890,32 @@
       }
     },
     {
+      "type": "row",
+      "id": 16,
+      "title": "Storage",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "panels": []
+    },
+    {
       "type": "bargauge",
       "id": 11,
-      "title": "Volumes used",
-      "description": "A local-path volume reports the node's disk.",
+      "title": "Storage by component",
+      "description": "Disk each component uses, measured every 15 minutes. images is every container image the nodes keep. outside the cluster is the rest of the machine's disk, which the nodes share.",
       "datasource": {
         "type": "prometheus",
         "uid": "cluster"
       },
       "gridPos": {
-        "h": 8,
+        "h": 11,
         "w": 12,
-        "x": 12,
-        "y": 23
+        "x": 0,
+        "y": 32
       },
       "targets": [
         {
@@ -910,9 +923,9 @@
             "type": "prometheus",
             "uid": "cluster"
           },
-          "expr": "sort_desc(max by (persistentvolumeclaim) (kubelet_volume_stats_used_bytes{namespace=\"$namespace\"} / kubelet_volume_stats_capacity_bytes{namespace=\"$namespace\"}))",
+          "expr": "sort_desc(sum by (component) (component_storage_bytes) or label_replace(max(node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs|ramfs\"} - node_filesystem_free_bytes{fstype!~\"tmpfs|overlay|squashfs|ramfs\"}) - sum(component_storage_bytes), \"component\", \"outside the cluster\", \"\", \"\"))",
           "refId": "A",
-          "legendFormat": "{{persistentvolumeclaim}}",
+          "legendFormat": "{{component}}",
           "instant": true,
           "range": false
         }
@@ -936,14 +949,159 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
+          "unit": "bytes",
           "min": 0,
           "noValue": "–",
           "color": {
             "mode": "fixed",
             "fixedColor": "#3987e5"
           },
-          "max": 1
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#199e70",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 17,
+      "title": "Largest folders in the volumes",
+      "description": "Which part of a volume holds the data, such as traces (tempo) or logs (loki) in lgtm.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cluster"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cluster"
+          },
+          "expr": "topk(10, sum by (component, part) (component_storage_part_bytes))",
+          "refId": "A",
+          "legendFormat": "{{component}} / {{part}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 18,
+        "maxVizHeight": 18,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "noValue": "–",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3987e5"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#199e70",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 18,
+      "title": "Storage over time",
+      "description": "A line that keeps climbing is what fills the disk.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cluster"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cluster"
+          },
+          "expr": "sum by (component) (component_storage_bytes)",
+          "refId": "A",
+          "legendFormat": "{{component}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "axisBorderShow": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name",
+            "fixedColor": "#199e70"
+          }
         },
         "overrides": []
       }
@@ -957,7 +1115,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 31
+        "y": 51
       },
       "panels": []
     },
@@ -974,7 +1132,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 32
+        "y": 52
       },
       "targets": [
         {
@@ -1080,7 +1238,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 32
+        "y": 52
       },
       "targets": [
         {
@@ -1186,7 +1344,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 32
+        "y": 52
       },
       "targets": [
         {

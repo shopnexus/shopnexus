@@ -40,6 +40,15 @@ files:
       apiVersion: kubelet.config.k8s.io/v1beta1
       kind: KubeletConfiguration
       singleProcessOOMKill: true
+  # Every deploy leaves its old image behind; the kubelet's default keeps
+  # them until the disk is nearly full.
+  - description: kubelet image age
+    destination: /var/lib/rancher/k3s/agent/etc/kubelet.conf.d/50-image-age.conf
+    nodeFilters: [server:*, agent:*]
+    source: |
+      apiVersion: kubelet.config.k8s.io/v1beta1
+      kind: KubeletConfiguration
+      imageMaximumGCAge: 168h
   - description: Traefik
     destination: k3s-manifests/traefik-config.yaml
     nodeFilters: [server:0]

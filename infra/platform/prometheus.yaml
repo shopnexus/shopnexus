@@ -17,6 +17,59 @@ spec:
         # k3d nodes are containers, and / inside them is not a shared mount.
         prometheus-node-exporter:
           hostRootFsMount: { enabled: false }
+          extraArgs:
+            - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/containerd/.+|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
+            - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs|erofs)$
+            - --collector.textfile.directory=/run/prometheus
+          sidecarVolumeMount:
+            - { name: textfiles, mountPath: /run/prometheus, readOnly: false }
+          sidecarHostVolumeMounts:
+            - { name: volumes, hostPath: /var/lib/rancher/k3s/storage, mountPath: /host/volumes, readOnly: true }
+            - { name: containerd, hostPath: /var/lib/rancher/k3s/agent/containerd, mountPath: /host/containerd, readOnly: true }
+          # Disk used by each volume and by the images. The kubelet cannot tell:
+          # for a local-path volume it reports the whole disk.
+          sidecars:
+            - name: storage-usage
+              securityContext:
+                runAsUser: 0
+                runAsNonRoot: false
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL], add: [DAC_READ_SEARCH] }
+                seccompProfile: { type: RuntimeDefault }
+              resources:
+                requests: { cpu: 5m, memory: 16Mi }
+                limits: { memory: 128Mi }
+              command:
+                - sh
+                - -c
+                - |
+                  out=/run/prometheus/storage.prom
+                  while true; do
+                    {
+                      echo '# TYPE component_storage_bytes gauge'
+                      echo '# TYPE component_storage_part_bytes gauge'
+                      du -sk /host/containerd | awk '{ printf "component_storage_bytes{component=\"images\"} %.0f\n", $1 * 1024 }'
+                      # A volume's folder is pvc-<uid>_<namespace>_<claim>.
+                      for dir in /host/volumes/*_*_*; do
+                        [ -d "$dir" ] || continue
+                        du -k -d 1 "$dir" 2>/dev/null | awk -F '\t' -v dir="$dir" '
+                          BEGIN {
+                            n = split(dir, f, "_"); name = f[n]
+                            sub(/^(data|storage)-/, "", name); sub(/-[0-9]+$/, "", name)
+                            labels = "component=\"" name "\",volume=\"" f[n] "\",volume_namespace=\"" f[n-1] "\""
+                          }
+                          $2 == dir { printf "component_storage_bytes{%s} %.0f\n", labels, $1 * 1024; next }
+                          { sub(/.*\//, "", $2) }
+                          # Prometheus names its blocks by a new ULID each time.
+                          length($2) == 26 && $2 == toupper($2) { next }
+                          { printf "component_storage_part_bytes{%s,part=\"%s\"} %.0f\n", labels, $2, $1 * 1024 }'
+                      done
+                    } > "$out.tmp"
+                    # One block per metric, which the text format asks for.
+                    sort -o "$out.tmp" "$out.tmp" && mv "$out.tmp" "$out"
+                    sleep 900
+                  done
         server:
           retention: 3d
           persistentVolume: { size: 4Gi }
